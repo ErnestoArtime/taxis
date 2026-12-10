@@ -4,20 +4,44 @@ import type { TariffRule } from '../pricing';
 
 const baseRules: TariffRule[] = [
   {
-    id: '1', tenantId: 't1', kind: 'base', label: 'Tarifa base', amount: 600,
-    currency: 'CUP', priority: 10, isActive: true
+    id: '1',
+    tenantId: 't1',
+    kind: 'base',
+    label: 'Tarifa base',
+    amount: 600,
+    currency: 'CUP',
+    priority: 10,
+    isActive: true
   },
   {
-    id: '2', tenantId: 't1', kind: 'distance', label: 'Por kilometro', amount: 80,
-    currency: 'CUP', priority: 20, isActive: true
+    id: '2',
+    tenantId: 't1',
+    kind: 'distance',
+    label: 'Por kilometro',
+    amount: 80,
+    currency: 'CUP',
+    priority: 20,
+    isActive: true
   },
   {
-    id: '3', tenantId: 't1', kind: 'time', label: 'Por minuto', amount: 10,
-    currency: 'CUP', priority: 30, isActive: true
+    id: '3',
+    tenantId: 't1',
+    kind: 'time',
+    label: 'Por minuto',
+    amount: 10,
+    currency: 'CUP',
+    priority: 30,
+    isActive: true
   },
   {
-    id: '4', tenantId: 't1', kind: 'minimum', label: 'Tarifa minima', amount: 500,
-    currency: 'CUP', priority: 100, isActive: true
+    id: '4',
+    tenantId: 't1',
+    kind: 'minimum',
+    label: 'Tarifa minima',
+    amount: 500,
+    currency: 'CUP',
+    priority: 100,
+    isActive: true
   }
 ];
 
@@ -38,8 +62,26 @@ describe('calculatePrice', () => {
 
   it('applies minimum when subtotal is below minimum', () => {
     const rules: TariffRule[] = [
-      { id: '1', tenantId: 't1', kind: 'base', label: 'Base', amount: 100, currency: 'CUP', priority: 10, isActive: true },
-      { id: '2', tenantId: 't1', kind: 'minimum', label: 'Minimo', amount: 500, currency: 'CUP', priority: 100, isActive: true }
+      {
+        id: '1',
+        tenantId: 't1',
+        kind: 'base',
+        label: 'Base',
+        amount: 100,
+        currency: 'CUP',
+        priority: 10,
+        isActive: true
+      },
+      {
+        id: '2',
+        tenantId: 't1',
+        kind: 'minimum',
+        label: 'Minimo',
+        amount: 500,
+        currency: 'CUP',
+        priority: 100,
+        isActive: true
+      }
     ];
 
     const result = calculatePrice(rules, {
@@ -53,8 +95,27 @@ describe('calculatePrice', () => {
 
   it('filters rules by vehicle class', () => {
     const rules: TariffRule[] = [
-      { id: '1', tenantId: 't1', kind: 'base', label: 'Base estandar', amount: 600, currency: 'CUP', priority: 10, isActive: true },
-      { id: '2', tenantId: 't1', kind: 'base', label: 'Base confort', amount: 900, currency: 'CUP', priority: 10, isActive: true, vehicleClassId: 'confort' }
+      {
+        id: '1',
+        tenantId: 't1',
+        kind: 'base',
+        label: 'Base estandar',
+        amount: 600,
+        currency: 'CUP',
+        priority: 10,
+        isActive: true
+      },
+      {
+        id: '2',
+        tenantId: 't1',
+        kind: 'base',
+        label: 'Base confort',
+        amount: 900,
+        currency: 'CUP',
+        priority: 10,
+        isActive: true,
+        vehicleClassId: 'confort'
+      }
     ];
 
     const result = calculatePrice(rules, {
@@ -71,14 +132,28 @@ describe('calculatePrice', () => {
   it('filters rules by time window', () => {
     // Rules with absolute date windows
     const earlyRule: TariffRule = {
-      id: '1', tenantId: 't1', kind: 'base', label: 'Diurno', amount: 500,
-      currency: 'CUP', priority: 10, isActive: true,
-      startsAt: '2024-01-01T06:00:00Z', endsAt: '2024-06-01T18:00:00Z'
+      id: '1',
+      tenantId: 't1',
+      kind: 'base',
+      label: 'Diurno',
+      amount: 500,
+      currency: 'CUP',
+      priority: 10,
+      isActive: true,
+      startsAt: '2024-01-01T06:00:00Z',
+      endsAt: '2024-06-01T18:00:00Z'
     };
     const lateRule: TariffRule = {
-      id: '2', tenantId: 't1', kind: 'surge', label: 'Nocturno', amount: 200,
-      currency: 'CUP', priority: 5, isActive: true,
-      startsAt: '2024-06-01T18:00:00Z', endsAt: '2024-09-30T06:00:00Z'
+      id: '2',
+      tenantId: 't1',
+      kind: 'surge',
+      label: 'Nocturno',
+      amount: 200,
+      currency: 'CUP',
+      priority: 5,
+      isActive: true,
+      startsAt: '2024-06-01T18:00:00Z',
+      endsAt: '2024-09-30T06:00:00Z'
     };
 
     // June 15 10:00 — inside earlyRule, outside lateRule
@@ -100,8 +175,26 @@ describe('calculatePrice', () => {
 
   it('respects rule priority ordering', () => {
     const rules: TariffRule[] = [
-      { id: '1', tenantId: 't1', kind: 'base', label: 'Alta prioridad', amount: 1000, currency: 'CUP', priority: 1, isActive: true },
-      { id: '2', tenantId: 't1', kind: 'base', label: 'Baja prioridad', amount: 500, currency: 'CUP', priority: 99, isActive: true }
+      {
+        id: '1',
+        tenantId: 't1',
+        kind: 'base',
+        label: 'Alta prioridad',
+        amount: 1000,
+        currency: 'CUP',
+        priority: 1,
+        isActive: true
+      },
+      {
+        id: '2',
+        tenantId: 't1',
+        kind: 'base',
+        label: 'Baja prioridad',
+        amount: 500,
+        currency: 'CUP',
+        priority: 99,
+        isActive: true
+      }
     ];
 
     const result = calculatePrice(rules, {
@@ -114,8 +207,26 @@ describe('calculatePrice', () => {
 
   it('ignores inactive rules', () => {
     const rules: TariffRule[] = [
-      { id: '1', tenantId: 't1', kind: 'base', label: 'Activa', amount: 500, currency: 'CUP', priority: 10, isActive: true },
-      { id: '2', tenantId: 't1', kind: 'base', label: 'Inactiva', amount: 999, currency: 'CUP', priority: 10, isActive: false }
+      {
+        id: '1',
+        tenantId: 't1',
+        kind: 'base',
+        label: 'Activa',
+        amount: 500,
+        currency: 'CUP',
+        priority: 10,
+        isActive: true
+      },
+      {
+        id: '2',
+        tenantId: 't1',
+        kind: 'base',
+        label: 'Inactiva',
+        amount: 999,
+        currency: 'CUP',
+        priority: 10,
+        isActive: false
+      }
     ];
 
     const result = calculatePrice(rules, {

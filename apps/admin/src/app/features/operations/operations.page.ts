@@ -22,7 +22,9 @@ import type { RideRequest } from '@taxi/domain';
 @Component({
   standalone: true,
   imports: [
-    DatePipe, NgIf, NgFor,
+    DatePipe,
+    NgIf,
+    NgFor,
     IonBadge,
     IonButton,
     IonCard,
@@ -84,7 +86,7 @@ import type { RideRequest } from '@taxi/domain';
         <ion-item *ngFor="let ride of openRides">
           <ion-label>
             <h2>{{ ride.pickup_address }} -> {{ ride.dropoff_address ?? 'Sin destino' }}</h2>
-            <p>{{ ride.pickup_at | date:'short' }}</p>
+            <p>{{ ride.pickup_at | date: 'short' }}</p>
           </ion-label>
           <ion-badge [color]="ride.status === 'requested' ? 'warning' : 'success'">
             {{ ride.status === 'requested' ? 'Sin asignar' : ride.status }}
@@ -93,40 +95,42 @@ import type { RideRequest } from '@taxi/domain';
       </ion-list>
     </ion-content>
   `,
-  styles: [`
-    .toolbar-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+  styles: [
+    `
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
 
-    .toolbar-actions h1 {
-      margin: 0;
-    }
+      .toolbar-actions h1 {
+        margin: 0;
+      }
 
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      padding: 12px 0;
-    }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        padding: 12px 0;
+      }
 
-    .metrics ion-card {
-      margin: 0;
-    }
+      .metrics ion-card {
+        margin: 0;
+      }
 
-    .metrics span,
-    .metrics strong {
-      display: block;
-    }
+      .metrics span,
+      .metrics strong {
+        display: block;
+      }
 
-    .metrics strong {
-      margin-top: 8px;
-      font-size: 24px;
-    }
-  `]
+      .metrics strong {
+        margin-top: 8px;
+        font-size: 24px;
+      }
+    `
+  ]
 })
 export class OperationsPage implements OnInit {
   private auth = inject(TaxiAuthService);

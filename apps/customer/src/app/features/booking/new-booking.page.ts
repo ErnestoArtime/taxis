@@ -77,7 +77,8 @@ import { RidePlanService } from '../plan/ride-plan.service';
                   label="Fecha y hora"
                   labelPlacement="stacked"
                   type="datetime-local"
-                  [(ngModel)]="pickupAt" (ionChange)="invalidateEstimate()"
+                  [(ngModel)]="pickupAt"
+                  (ionChange)="invalidateEstimate()"
                 ></ion-input>
               </ion-item>
               <ion-item>
@@ -323,7 +324,8 @@ export class NewBookingPage implements OnInit {
       try {
         const { data, error } = await this.tenantsRepo.getBrandingBySlug(this.tenantConfig.tenantSlug);
         if (error || !data || data['tenant_id'] !== tenantId) {
-          this.planNotice = 'No se pudo confirmar que el trayecto pertenezca a tu agencia. Revisa la agencia y vuelve al planificador.';
+          this.planNotice =
+            'No se pudo confirmar que el trayecto pertenezca a tu agencia. Revisa la agencia y vuelve al planificador.';
           return;
         }
       } catch {
@@ -338,7 +340,8 @@ export class NewBookingPage implements OnInit {
       this.auth.userRole !== 'customer' ||
       this.loading ||
       fieldsBeforeLookup !== this.estimateKey()
-    ) return;
+    )
+      return;
     const selected = this.drafts.take();
     if (!selected) return;
     this.pickupPlace = null;
@@ -350,9 +353,10 @@ export class NewBookingPage implements OnInit {
     this.dropoffAddress = selected.destination;
     this.pickupAt = selected.timing === 'scheduled' ? selected.scheduledAt : '';
     this.planRestored = true;
-    this.planNotice = this.pickupAt && new Date(this.pickupAt).getTime() <= Date.now()
-      ? 'La hora prevista ya pasó. Elige una nueva hora antes de solicitar el taxi.'
-      : 'Trayecto recuperado. Confirma origen, destino y hora antes de solicitar.';
+    this.planNotice =
+      this.pickupAt && new Date(this.pickupAt).getTime() <= Date.now()
+        ? 'La hora prevista ya pasó. Elige una nueva hora antes de solicitar el taxi.'
+        : 'Trayecto recuperado. Confirma origen, destino y hora antes de solicitar.';
   }
 
   invalidateEstimate(): void {
@@ -362,9 +366,17 @@ export class NewBookingPage implements OnInit {
 
   private estimateKey(): string {
     return JSON.stringify([
-      this.auth.userId, this.auth.tenantId,
-      this.pickupAddress, this.dropoffAddress, this.pickupPlace?.coordinates, this.dropoffPlace?.coordinates,
-      this.pickupAt, this.passengerCount, this.vehicleClassId, this.distanceKm, this.durationMin
+      this.auth.userId,
+      this.auth.tenantId,
+      this.pickupAddress,
+      this.dropoffAddress,
+      this.pickupPlace?.coordinates,
+      this.dropoffPlace?.coordinates,
+      this.pickupAt,
+      this.passengerCount,
+      this.vehicleClassId,
+      this.distanceKm,
+      this.durationMin
     ]);
   }
 

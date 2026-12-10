@@ -2,9 +2,21 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIf, NgFor } from '@angular/common';
 import {
-  IonBadge, IonButton, IonContent, IonHeader, IonInput,
-  IonItem, IonLabel, IonList, IonSelect, IonSelectOption,
-  IonTitle, IonToolbar, IonNote, IonSegment, IonSegmentButton
+  IonBadge,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+  IonNote,
+  IonSegment,
+  IonSegmentButton
 } from '@ionic/angular/standalone';
 import { TaxiAuthService } from '@taxi/auth';
 import { PricingRepository } from '@taxi/supabase';
@@ -33,10 +45,24 @@ interface VehicleClass {
 @Component({
   standalone: true,
   imports: [
-    NgIf, NgFor, FormsModule, IonBadge, IonButton, IonContent,
-    IonHeader, IonInput, IonItem, IonLabel, IonList, IonNote,
-    IonSelect, IonSelectOption, IonTitle, IonToolbar,
-    IonSegment, IonSegmentButton
+    NgIf,
+    NgFor,
+    FormsModule,
+    IonBadge,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonNote,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+    IonSegment,
+    IonSegmentButton
   ],
   template: `
     <ion-header>
@@ -173,11 +199,22 @@ interface VehicleClass {
       <ion-note *ngIf="error" color="danger">{{ error }}</ion-note>
     </ion-content>
   `,
-  styles: [`
-    .edit-form { width: 100%; padding: 0; }
-    .edit-actions { display: flex; gap: 8px; padding: 8px 16px; }
-    ion-segment { margin-bottom: 16px; }
-  `]
+  styles: [
+    `
+      .edit-form {
+        width: 100%;
+        padding: 0;
+      }
+      .edit-actions {
+        display: flex;
+        gap: 8px;
+        padding: 8px 16px;
+      }
+      ion-segment {
+        margin-bottom: 16px;
+      }
+    `
+  ]
 })
 export class PricingPage implements OnInit {
   private auth = inject(TaxiAuthService);
@@ -256,15 +293,21 @@ export class PricingPage implements OnInit {
       priority: rule.priority
     });
     rule.editing = false;
-    if (error) { this.error = error.message; return; }
+    if (error) {
+      this.error = error.message;
+      return;
+    }
     this.saved = true;
-    setTimeout(() => this.saved = false, 2000);
+    setTimeout(() => (this.saved = false), 2000);
   }
 
   async deleteRule(rule: TariffRule): Promise<void> {
     this.error = '';
     const { error } = await this.pricingRepo.deleteRule(rule.id);
-    if (error) { this.error = error.message; return; }
+    if (error) {
+      this.error = error.message;
+      return;
+    }
     this.loadRules();
   }
 
@@ -280,32 +323,50 @@ export class PricingPage implements OnInit {
       priority: 100,
       is_active: true
     });
-    if (error) { this.error = error.message; return; }
+    if (error) {
+      this.error = error.message;
+      return;
+    }
     this.newRule = { kind: 'base', label: '', amount: 0, currency: 'CUP' };
     this.loadRules();
   }
 
-  toggleEditVc(vc: VehicleClass): void { vc.editing = !vc.editing; }
-  cancelEditVc(vc: VehicleClass): void { vc.editing = false; this.loadClasses(); }
+  toggleEditVc(vc: VehicleClass): void {
+    vc.editing = !vc.editing;
+  }
+  cancelEditVc(vc: VehicleClass): void {
+    vc.editing = false;
+    this.loadClasses();
+  }
 
   async saveVc(vc: VehicleClass): Promise<void> {
     this.error = '';
     const tid = this.auth.tenantId;
     if (!tid) return;
     const { error } = await this.pricingRepo.upsertVehicleClass({
-      id: vc.id, tenant_id: tid, name: vc.name,
-      description: vc.description, seats: vc.seats,
-      sort_order: vc.sort_order, is_active: vc.is_active
+      id: vc.id,
+      tenant_id: tid,
+      name: vc.name,
+      description: vc.description,
+      seats: vc.seats,
+      sort_order: vc.sort_order,
+      is_active: vc.is_active
     });
     vc.editing = false;
-    if (error) { this.error = error.message; return; }
+    if (error) {
+      this.error = error.message;
+      return;
+    }
     this.saved = true;
-    setTimeout(() => this.saved = false, 2000);
+    setTimeout(() => (this.saved = false), 2000);
   }
 
   async deleteVc(vc: VehicleClass): Promise<void> {
     const { error } = await this.pricingRepo.deleteVehicleClass(vc.id);
-    if (error) { this.error = error.message; return; }
+    if (error) {
+      this.error = error.message;
+      return;
+    }
     this.loadClasses();
   }
 
@@ -313,11 +374,17 @@ export class PricingPage implements OnInit {
     const tid = this.auth.tenantId;
     if (!tid || !this.newVc.name) return;
     const { error } = await this.pricingRepo.upsertVehicleClass({
-      tenant_id: tid, name: this.newVc.name,
-      description: '', seats: this.newVc.seats,
-      sort_order: 500, is_active: true
+      tenant_id: tid,
+      name: this.newVc.name,
+      description: '',
+      seats: this.newVc.seats,
+      sort_order: 500,
+      is_active: true
     });
-    if (error) { this.error = error.message; return; }
+    if (error) {
+      this.error = error.message;
+      return;
+    }
     this.newVc = { name: '', seats: 4 };
     this.loadClasses();
   }

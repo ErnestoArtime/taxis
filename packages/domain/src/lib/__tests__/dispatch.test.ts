@@ -2,9 +2,33 @@ import { describe, it, expect } from 'vitest';
 import { selectBestDriver, shouldAutoAssign, type NearbyDriver } from '../dispatch';
 
 const mockDrivers: NearbyDriver[] = [
-  { driverId: '1', profileId: 'p1', displayName: 'Carlos', rating: 4.5, distanceKm: 3.2, latitude: 23.1, longitude: -82.3 },
-  { driverId: '2', profileId: 'p2', displayName: 'Maria', rating: 4.8, distanceKm: 5.1, latitude: 23.2, longitude: -82.4 },
-  { driverId: '3', profileId: 'p3', displayName: 'Jose', rating: 4.2, distanceKm: 1.5, latitude: 23.0, longitude: -82.2 }
+  {
+    driverId: '1',
+    profileId: 'p1',
+    displayName: 'Carlos',
+    rating: 4.5,
+    distanceKm: 3.2,
+    latitude: 23.1,
+    longitude: -82.3
+  },
+  {
+    driverId: '2',
+    profileId: 'p2',
+    displayName: 'Maria',
+    rating: 4.8,
+    distanceKm: 5.1,
+    latitude: 23.2,
+    longitude: -82.4
+  },
+  {
+    driverId: '3',
+    profileId: 'p3',
+    displayName: 'Jose',
+    rating: 4.2,
+    distanceKm: 1.5,
+    latitude: 23.0,
+    longitude: -82.2
+  }
 ];
 
 describe('selectBestDriver', () => {

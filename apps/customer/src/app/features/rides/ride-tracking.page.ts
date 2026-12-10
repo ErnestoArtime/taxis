@@ -308,16 +308,14 @@ export class RideTrackingPage implements OnInit, OnDestroy {
   async submitReview(): Promise<void> {
     if (!this.data || !this.rating) return;
     await this.act(async () => {
-      const { error } = await this.auth.client
-        .from('reviews')
-        .insert({
-          tenant_id: this.data?.ride.tenant_id,
-          ride_request_id: this.id,
-          driver_id: this.data?.ride.driver_id,
-          reviewer_id: this.auth.userId,
-          rating: Number(this.rating),
-          comment: this.comment.trim() || null
-        });
+      const { error } = await this.auth.client.from('reviews').insert({
+        tenant_id: this.data?.ride.tenant_id,
+        ride_request_id: this.id,
+        driver_id: this.data?.ride.driver_id,
+        reviewer_id: this.auth.userId,
+        rating: Number(this.rating),
+        comment: this.comment.trim() || null
+      });
       if (error) throw error;
     });
   }

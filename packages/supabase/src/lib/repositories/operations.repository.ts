@@ -10,11 +10,7 @@ export class OperationsRepository {
   }
 
   async getSummary(tenantId: string) {
-    return this.supabase
-      .from('tenant_operations_summary')
-      .select('*')
-      .eq('tenant_id', tenantId)
-      .single();
+    return this.supabase.from('tenant_operations_summary').select('*').eq('tenant_id', tenantId).single();
   }
 
   async listOpenRides(tenantId: string) {

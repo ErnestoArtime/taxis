@@ -6,7 +6,7 @@ export class DriverLocationService {
   constructor(
     private readonly supabase: SupabaseClient,
     private readonly driverId: string,
-    private readonly tenantId: string,
+    private readonly tenantId: string
   ) {}
 
   startTracking(minIntervalMs = 10_000, onError?: (message: string) => void): number {
@@ -16,7 +16,7 @@ export class DriverLocationService {
     }
 
     const watchId = navigator.geolocation.watchPosition(
-      async (position) => {
+      async position => {
         const now = Date.now();
         if (now - this.lastUpdate < minIntervalMs) return;
         this.lastUpdate = now;
@@ -30,7 +30,7 @@ export class DriverLocationService {
             tenant_id: this.tenantId,
             latitude,
             longitude,
-            captured_at: capturedAt,
+            captured_at: capturedAt
           });
           if (error) throw error;
 
@@ -43,15 +43,19 @@ export class DriverLocationService {
           console.error('[DriverLocationService] Failed to persist location update:', err);
         }
       },
-      (error) => {
-        onError?.(error.code === 1 ? 'Permite el acceso a tu ubicación en el navegador.' : 'No se pudo obtener la ubicación. Reintenta al tener señal GPS.');
+      error => {
+        onError?.(
+          error.code === 1
+            ? 'Permite el acceso a tu ubicación en el navegador.'
+            : 'No se pudo obtener la ubicación. Reintenta al tener señal GPS.'
+        );
         console.error('[DriverLocationService] Geolocation error:', error.message);
       },
       {
         enableHighAccuracy: true,
         maximumAge: minIntervalMs,
-        timeout: 30_000,
-      },
+        timeout: 30_000
+      }
     );
 
     return watchId;

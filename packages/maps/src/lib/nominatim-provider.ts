@@ -9,9 +9,11 @@ export class NominatimMapProvider implements MapProvider {
   private readonly minInterval = 1100;
 
   constructor(_appName = 'TaxiPlatform/0.1') {
-    const runtime = (globalThis as typeof globalThis & {__TAXI_CONFIG__?: {geocoderUrl?: string;routingUrl?: string}}).__TAXI_CONFIG__;
-    this.geocoderUrl = runtime?.geocoderUrl?.replace(/\/$/,'') ?? '';
-    this.routingUrl = runtime?.routingUrl?.replace(/\/$/,'') ?? '';
+    const runtime = (
+      globalThis as typeof globalThis & { __TAXI_CONFIG__?: { geocoderUrl?: string; routingUrl?: string } }
+    ).__TAXI_CONFIG__;
+    this.geocoderUrl = runtime?.geocoderUrl?.replace(/\/$/, '') ?? '';
+    this.routingUrl = runtime?.routingUrl?.replace(/\/$/, '') ?? '';
   }
 
   private async rateLimit(): Promise<void> {
@@ -59,7 +61,7 @@ export class NominatimMapProvider implements MapProvider {
     try {
       const data = await res.json();
       if (!Array.isArray(data) || data.length === 0) return [];
-      return (data as Array<{lat:string;lon:string;display_name:string}>).slice(0, 5).map(item => ({
+      return (data as Array<{ lat: string; lon: string; display_name: string }>).slice(0, 5).map(item => ({
         coordinates: { lat: parseFloat(item.lat), lng: parseFloat(item.lon) },
         address: item.display_name
       }));
@@ -85,8 +87,7 @@ export class NominatimMapProvider implements MapProvider {
   async getRoute(request: RouteRequest): Promise<Route | null> {
     if (!this.routingUrl) return null;
     await this.rateLimit();
-    const url =
-      `${this.routingUrl}/route/v1/driving/${request.origin.lng},${request.origin.lat};${request.destination.lng},${request.destination.lat}?overview=full&geometries=geojson&steps=false`;
+    const url = `${this.routingUrl}/route/v1/driving/${request.origin.lng},${request.origin.lat};${request.destination.lng},${request.destination.lat}?overview=full&geometries=geojson&steps=false`;
     const res = await this.fetchWithTimeout(url);
     if (!res || !res.ok) return null;
     const data = await res.json();
@@ -95,7 +96,7 @@ export class NominatimMapProvider implements MapProvider {
     return {
       origin: request.origin,
       destination: request.destination,
-      distanceKm: Math.round(route.distance / 1000 * 100) / 100,
+      distanceKm: Math.round((route.distance / 1000) * 100) / 100,
       durationMinutes: Math.round(route.duration / 60),
       polyline: JSON.stringify(route.geometry)
     };
@@ -108,16 +109,17 @@ export class NominatimMapProvider implements MapProvider {
 
   async getDurationMinutes(origin: Coordinates, destination: Coordinates): Promise<number> {
     const route = await this.getRoute({ origin, destination });
-    return route?.durationMinutes ?? this.haversine(origin, destination) / 40 * 60;
+    return route?.durationMinutes ?? (this.haversine(origin, destination) / 40) * 60;
   }
 
   private haversine(a: Coordinates, b: Coordinates): number {
     const R = 6371;
-    const dLat = (b.lat - a.lat) * Math.PI / 180;
-    const dLng = (b.lng - a.lng) * Math.PI / 180;
+    const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+    const dLng = ((b.lng - a.lng) * Math.PI) / 180;
     const sinDLat = Math.sin(dLat / 2);
     const sinDLng = Math.sin(dLng / 2);
-    const a2 = sinDLat * sinDLat + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * sinDLng * sinDLng;
+    const a2 =
+      sinDLat * sinDLat + Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * sinDLng * sinDLng;
     return R * 2 * Math.atan2(Math.sqrt(a2), Math.sqrt(1 - a2));
   }
 }

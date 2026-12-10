@@ -50,7 +50,10 @@ import { RidePlanService } from '../plan/ride-plan.service';
           <ion-button expand="block" (click)="register()" [disabled]="loading || !email || !password || !displayName">
             {{ loading ? 'Creando cuenta…' : 'Crear cuenta' }}
           </ion-button>
-          <p class="login-link">¿Ya tienes cuenta? <a routerLink="/login" [queryParams]="continueRide ? { continue: 'viaje' } : {}">Inicia sesión</a></p>
+          <p class="login-link">
+            ¿Ya tienes cuenta?
+            <a routerLink="/login" [queryParams]="continueRide ? { continue: 'viaje' } : {}">Inicia sesión</a>
+          </p>
         </section>
       </div></ion-content
     >

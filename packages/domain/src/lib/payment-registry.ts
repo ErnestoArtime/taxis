@@ -6,7 +6,7 @@ import {
   type PaymentMethod,
   type PaymentProvider,
   type PaymentResult,
-  type PaymentStatus,
+  type PaymentStatus
 } from './payments';
 
 export class OperatorCollectPaymentProvider implements PaymentProvider {
@@ -20,26 +20,20 @@ export class OperatorCollectPaymentProvider implements PaymentProvider {
       p_currency: input.currency,
       p_method: 'operator_collect',
       p_customer_id: input.customerId,
-      p_status: 'pending',
+      p_status: 'pending'
     });
 
     if (error) {
       return { success: false, status: 'failed', error: error.message };
     }
 
-    const providerReference =
-      (data as { id?: string } | null)?.id ??
-      `op-collect-${input.rideRequestId}-${Date.now()}`;
+    const providerReference = (data as { id?: string } | null)?.id ?? `op-collect-${input.rideRequestId}-${Date.now()}`;
 
     return { success: true, status: 'pending', providerReference };
   }
 
   async verifyPayment(reference: string): Promise<PaymentStatus> {
-    const { data, error } = await this.supabase
-      .from('payments')
-      .select('status')
-      .eq('id', reference)
-      .single();
+    const { data, error } = await this.supabase.from('payments').select('status').eq('id', reference).single();
 
     if (error || !data) return 'failed';
     return (data as { status: string }).status as PaymentStatus;
@@ -58,7 +52,7 @@ export class OperatorCollectPaymentProvider implements PaymentProvider {
     return {
       success: true,
       status: 'refunded',
-      providerReference: `refund-${reference}`,
+      providerReference: `refund-${reference}`
     };
   }
 }
@@ -78,16 +72,13 @@ export class PaymentService {
     this.providers.set(method, provider);
   }
 
-  async processPayment(
-    input: PaymentInput,
-    method: PaymentMethod,
-  ): Promise<PaymentResult> {
+  async processPayment(input: PaymentInput, method: PaymentMethod): Promise<PaymentResult> {
     const provider = this.providers.get(method);
     if (!provider) {
       return {
         success: false,
         status: 'failed',
-        error: `No payment provider registered for method: ${method}`,
+        error: `No payment provider registered for method: ${method}`
       };
     }
     return provider.createPayment(input);

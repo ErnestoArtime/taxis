@@ -58,7 +58,10 @@ import { RidePlanService } from '../plan/ride-plan.service';
               loading ? 'Entrando…' : 'Entrar'
             }}</ion-button>
           </form>
-          <p class="register-link">¿Aún no tienes cuenta? <a routerLink="/register" [queryParams]="continueRide ? { continue: 'viaje' } : {}">Crear cuenta</a></p>
+          <p class="register-link">
+            ¿Aún no tienes cuenta?
+            <a routerLink="/register" [queryParams]="continueRide ? { continue: 'viaje' } : {}">Crear cuenta</a>
+          </p>
           <p class="auth-footnote">Tu agencia, tus reservas. Sin llamadas para consultar cada cambio.</p>
         </section>
       </div>

@@ -41,11 +41,7 @@ export class PricingRepository {
   }
 
   async listAllVehicleClasses(tenantId: string) {
-    return this.supabase
-      .from('vehicle_classes')
-      .select('*')
-      .eq('tenant_id', tenantId)
-      .order('sort_order');
+    return this.supabase.from('vehicle_classes').select('*').eq('tenant_id', tenantId).order('sort_order');
   }
 
   async upsertVehicleClass(vc: Record<string, unknown>) {

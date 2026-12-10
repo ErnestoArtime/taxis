@@ -7,18 +7,7 @@ import { NominatimMapProvider, Place } from '@taxi/maps';
 @Component({
   selector: 'app-address-autocomplete',
   standalone: true,
-  imports: [
-    FormsModule,
-    NgIf,
-    NgFor,
-    IonInput,
-    IonItem,
-    IonLabel,
-    IonNote,
-    IonList,
-    IonSpinner
-    ,IonButton
-  ],
+  imports: [FormsModule, NgIf, NgFor, IonInput, IonItem, IonLabel, IonNote, IonList, IonSpinner, IonButton],
   template: `
     <ion-item>
       <ion-input
@@ -30,7 +19,14 @@ import { NominatimMapProvider, Place } from '@taxi/maps';
         [placeholder]="placeholder"
         autocomplete="off"
       ></ion-input>
-      <ion-button *ngIf="searchEnabled" slot="end" fill="outline" (click)="searchPlaces()" [disabled]="loading || query.trim().length<3">Buscar dirección</ion-button>
+      <ion-button
+        *ngIf="searchEnabled"
+        slot="end"
+        fill="outline"
+        (click)="searchPlaces()"
+        [disabled]="loading || query.trim().length < 3"
+        >Buscar dirección</ion-button
+      >
     </ion-item>
 
     <div class="suggestions-wrapper" *ngIf="showDropdown">
@@ -40,18 +36,16 @@ import { NominatimMapProvider, Place } from '@taxi/maps';
           <ion-label>Buscando direcciones...</ion-label>
         </ion-item>
 
-        <ion-item
-          *ngFor="let place of suggestions"
-          (click)="selectPlace(place)"
-          class="suggestion-item"
-          button
-        >
+        <ion-item *ngFor="let place of suggestions" (click)="selectPlace(place)" class="suggestion-item" button>
           <ion-label>
             <p class="suggestion-address">{{ place.address }}</p>
           </ion-label>
         </ion-item>
 
-        <ion-item *ngIf="!loading && suggestions.length === 0 && query.length >= 3 && !errorMsg" class="suggestion-empty">
+        <ion-item
+          *ngIf="!loading && suggestions.length === 0 && query.length >= 3 && !errorMsg"
+          class="suggestion-empty"
+        >
           <ion-label>No se encontraron direcciones</ion-label>
         </ion-item>
 
@@ -61,55 +55,60 @@ import { NominatimMapProvider, Place } from '@taxi/maps';
       </ion-list>
     </div>
   `,
-  styles: [`
-    .suggestions-wrapper {
-      position: relative;
-      z-index: var(--z-raised);
-    }
+  styles: [
+    `
+      .suggestions-wrapper {
+        position: relative;
+        z-index: var(--z-raised);
+      }
 
-    .suggestions-list {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      max-height: 280px;
-      overflow-y: auto;
-      border: 1px solid var(--ion-color-light-shade);
-      border-radius: 8px;
-      box-shadow: var(--shadow-panel);
-      background: var(--ion-background-color);
-    }
+      .suggestions-list {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        max-height: 280px;
+        overflow-y: auto;
+        border: 1px solid var(--ion-color-light-shade);
+        border-radius: 8px;
+        box-shadow: var(--shadow-panel);
+        background: var(--ion-background-color);
+      }
 
-    .suggestion-address {
-      white-space: normal;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      font-size: 14px;
-      line-height: 1.4;
-    }
+      .suggestion-address {
+        white-space: normal;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        font-size: 14px;
+        line-height: 1.4;
+      }
 
-    .suggestion-loading,
-    .suggestion-empty {
-      --min-height: 48px;
-    }
+      .suggestion-loading,
+      .suggestion-empty {
+        --min-height: 48px;
+      }
 
-    .suggestion-error {
-      --min-height: 48px;
-      --inner-padding-end: 0;
-    }
-  `]
+      .suggestion-error {
+        --min-height: 48px;
+        --inner-padding-end: 0;
+      }
+    `
+  ]
 })
 export class AddressAutocompleteComponent implements OnInit, OnDestroy {
   @Input() label = '';
   @Input() placeholder = '';
-  @Input() set selectedAddress(value: string) { if(value !== this.query) this.query=value; }
+  @Input() set selectedAddress(value: string) {
+    if (value !== this.query) this.query = value;
+  }
   @Output() placeSelected = new EventEmitter<Place>();
   @Output() addressChanged = new EventEmitter<string>();
 
   private mapsProvider = new NominatimMapProvider();
-  searchEnabled = !!(globalThis as typeof globalThis & {__TAXI_CONFIG__?:{geocoderUrl?:string}}).__TAXI_CONFIG__?.geocoderUrl;
+  searchEnabled = !!(globalThis as typeof globalThis & { __TAXI_CONFIG__?: { geocoderUrl?: string } }).__TAXI_CONFIG__
+    ?.geocoderUrl;
 
   query = '';
   suggestions: Place[] = [];
@@ -154,7 +153,10 @@ export class AddressAutocompleteComponent implements OnInit, OnDestroy {
     this.suggestions = [];
   }
 
-  searchPlaces(): void { this.showDropdown=true; void this.fetchSuggestions(); }
+  searchPlaces(): void {
+    this.showDropdown = true;
+    void this.fetchSuggestions();
+  }
 
   private async fetchSuggestions(): Promise<void> {
     if (this.destroy) return;
@@ -191,6 +193,8 @@ export class AddressAutocompleteComponent implements OnInit, OnDestroy {
   }
 
   closeSuggestions(): void {
-    setTimeout(() => { if (!this.destroy) this.showDropdown = false; }, 200);
+    setTimeout(() => {
+      if (!this.destroy) this.showDropdown = false;
+    }, 200);
   }
 }

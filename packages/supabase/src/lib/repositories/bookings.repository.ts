@@ -4,7 +4,16 @@ import { BookingRequest } from '@taxi/domain';
 export class BookingsRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
-  async createRequest(request: BookingRequest & { requestKey?: string; estimatedPrice?: number; pickupLat?: number; pickupLng?: number; dropoffLat?: number; dropoffLng?: number }) {
+  async createRequest(
+    request: BookingRequest & {
+      requestKey?: string;
+      estimatedPrice?: number;
+      pickupLat?: number;
+      pickupLng?: number;
+      dropoffLat?: number;
+      dropoffLng?: number;
+    }
+  ) {
     return this.supabase.rpc('create_ride_request', {
       p_tenant_id: request.tenantId,
       p_customer_id: request.customerId,
@@ -23,8 +32,8 @@ export class BookingsRepository {
       p_pickup_lat: request.pickupLat ?? null,
       p_pickup_lng: request.pickupLng ?? null,
       p_dropoff_lat: request.dropoffLat ?? null,
-      p_dropoff_lng: request.dropoffLng ?? null
-      ,p_request_key: request.requestKey ?? null
+      p_dropoff_lng: request.dropoffLng ?? null,
+      p_request_key: request.requestKey ?? null
     });
   }
 

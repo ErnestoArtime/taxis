@@ -16,7 +16,8 @@ export function createAppEnvironment(production: boolean): AppEnvironment {
   const selected = typeof localStorage !== 'undefined' ? localStorage.getItem('taxi-agency') : null;
   return {
     production,
-    supabaseUrl: runtime?.supabaseUrl === '__SAME_ORIGIN__' ? location.origin : runtime?.supabaseUrl ?? 'http://127.0.0.1:8150',
+    supabaseUrl:
+      runtime?.supabaseUrl === '__SAME_ORIGIN__' ? location.origin : (runtime?.supabaseUrl ?? 'http://127.0.0.1:8150'),
     supabasePublishableKey: runtime?.supabasePublishableKey ?? '',
     tenantSlug: selected ?? runtime?.tenantSlug ?? 'habana',
     mapProvider: 'leaflet',

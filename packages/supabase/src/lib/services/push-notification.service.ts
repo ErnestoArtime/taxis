@@ -47,15 +47,16 @@ export class PushNotificationService {
   }
 
   async saveSubscription(subscription: PushSubscription, platform: string): Promise<void> {
-    const { error } = await this.supabase
-      .from('device_tokens')
-      .upsert({
+    const { error } = await this.supabase.from('device_tokens').upsert(
+      {
         tenant_id: this.tenantId,
         profile_id: this.profileId,
         platform,
         token: JSON.stringify(subscription),
         last_seen_at: new Date().toISOString()
-      }, { onConflict: 'profile_id,token' });
+      },
+      { onConflict: 'profile_id,token' }
+    );
 
     if (error) {
       console.error('Error saving push subscription:', error.message);
@@ -63,10 +64,7 @@ export class PushNotificationService {
   }
 
   async unregister(): Promise<void> {
-    const { error } = await this.supabase
-      .from('device_tokens')
-      .delete()
-      .eq('profile_id', this.profileId);
+    const { error } = await this.supabase.from('device_tokens').delete().eq('profile_id', this.profileId);
 
     if (error) {
       console.error('Error unregistering push tokens:', error.message);

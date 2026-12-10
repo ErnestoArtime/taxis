@@ -3,9 +3,20 @@ import { RouterLink } from '@angular/router';
 import { DatePipe, NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  IonBadge, IonButton, IonCard, IonCardContent, IonContent,
-  IonHeader, IonItem, IonLabel, IonList, IonTitle,
-  IonToggle, IonToolbar, IonSegment, IonSegmentButton
+  IonBadge,
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonTitle,
+  IonToggle,
+  IonToolbar,
+  IonSegment,
+  IonSegmentButton
 } from '@ionic/angular/standalone';
 import { TaxiAuthService } from '@taxi/auth';
 import { DriversRepository } from '@taxi/supabase';
@@ -14,10 +25,25 @@ import type { RideRequest } from '@taxi/domain';
 @Component({
   standalone: true,
   imports: [
-    DatePipe, NgIf, NgFor, FormsModule,
-    IonBadge, IonButton, IonCard, IonCardContent, IonContent,
-    IonHeader, IonItem, IonLabel, IonList, IonTitle,
-    IonToggle, IonToolbar, IonSegment, IonSegmentButton, RouterLink
+    DatePipe,
+    NgIf,
+    NgFor,
+    FormsModule,
+    IonBadge,
+    IonButton,
+    IonCard,
+    IonCardContent,
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonTitle,
+    IonToggle,
+    IonToolbar,
+    IonSegment,
+    IonSegmentButton,
+    RouterLink
   ],
   template: `
     <ion-header>
@@ -35,9 +61,7 @@ import type { RideRequest } from '@taxi/domain';
       </section>
 
       <ion-segment [(ngModel)]="tab">
-        <ion-segment-button value="assigned">
-          Mis viajes ({{ assignedRides.length }})
-        </ion-segment-button>
+        <ion-segment-button value="assigned"> Mis viajes ({{ assignedRides.length }}) </ion-segment-button>
         <ion-segment-button value="available" *ngIf="isAvailable">
           Disponibles ({{ availableRides.length }})
         </ion-segment-button>
@@ -56,7 +80,7 @@ import type { RideRequest } from '@taxi/domain';
           <ion-item *ngFor="let ride of assignedRides">
             <ion-label>
               <h2>{{ ride.pickup_address }} -> {{ ride.dropoff_address ?? 'Sin destino' }}</h2>
-              <p>{{ ride.pickup_at | date:'short' }} - {{ ride.passenger_count }} pasajeros</p>
+              <p>{{ ride.pickup_at | date: 'short' }} - {{ ride.passenger_count }} pasajeros</p>
             </ion-label>
             <ion-badge [color]="getStatusColor(ride.status)">{{ ride.status }}</ion-badge>
             <ion-button fill="clear" [routerLink]="['/rides', ride.id]">Ver</ion-button>
@@ -73,7 +97,7 @@ import type { RideRequest } from '@taxi/domain';
           <ion-item *ngFor="let ride of availableRides">
             <ion-label>
               <h2>{{ ride.pickup_address }} -> {{ ride.dropoff_address ?? 'Sin destino' }}</h2>
-              <p>{{ ride.pickup_at | date:'short' }} - {{ ride.passenger_count }} pasajeros</p>
+              <p>{{ ride.pickup_at | date: 'short' }} - {{ ride.passenger_count }} pasajeros</p>
               <p class="note" *ngIf="ride.estimated_distance_km">~{{ ride.estimated_distance_km }} km</p>
             </ion-label>
             <ion-badge color="warning">{{ ride.status }}</ion-badge>
@@ -86,13 +110,33 @@ import type { RideRequest } from '@taxi/domain';
       </ng-container>
     </ion-content>
   `,
-  styles: [`
-    .shift { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .shift h1, .shift p, ion-card h2 { margin: 0; }
-    .empty { text-align: center; color: var(--ion-color-medium); padding: 24px 0; }
-    .note { font-size: 12px; color: var(--ion-color-medium); }
-    ion-segment { margin-bottom: 12px; }
-  `]
+  styles: [
+    `
+      .shift {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .shift h1,
+      .shift p,
+      ion-card h2 {
+        margin: 0;
+      }
+      .empty {
+        text-align: center;
+        color: var(--ion-color-medium);
+        padding: 24px 0;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--ion-color-medium);
+      }
+      ion-segment {
+        margin-bottom: 12px;
+      }
+    `
+  ]
 })
 export class DashboardPage implements OnInit {
   private auth = inject(TaxiAuthService);
@@ -124,7 +168,12 @@ export class DashboardPage implements OnInit {
 
     if (!driverData) return;
 
-    const profile = driverData['profiles'] as Record<string, unknown> | null;
+    const profiles: unknown = driverData['profiles'];
+    const profile: unknown = Array.isArray(profiles) ? profiles[0] : profiles;
+    const displayName =
+      profile && typeof profile === 'object' && 'display_name' in profile && typeof profile.display_name === 'string'
+        ? profile.display_name
+        : 'Chofer';
     const driverId = driverData['id'] as string;
 
     const { data: presence } = await client
@@ -135,7 +184,7 @@ export class DashboardPage implements OnInit {
 
     this.driverProfile = {
       id: driverId,
-      displayName: (profile?.['display_name'] as string) ?? 'Chofer',
+      displayName,
       status: presence?.['is_online'] ? 'active' : 'paused'
     };
     this.isAvailable = presence?.['is_online'] ?? false;
@@ -158,13 +207,13 @@ export class DashboardPage implements OnInit {
     const driverId = driverData['id'] as string;
 
     const [assignedResult, availableResult] = await Promise.all([
-      client.from('ride_requests').select('*')
+      client
+        .from('ride_requests')
+        .select('*')
         .eq('driver_id', driverId)
         .in('status', ['driver_assigned', 'arriving', 'in_progress'])
         .order('pickup_at'),
-      client.from('quoteable_rides').select('*')
-        .eq('tenant_id', tenantId)
-        .order('created_at')
+      client.from('quoteable_rides').select('*').eq('tenant_id', tenantId).order('created_at')
     ]);
 
     if (assignedResult.data) {

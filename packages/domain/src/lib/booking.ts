@@ -1,12 +1,5 @@
 export type BookingStatus =
-  | 'requested'
-  | 'quoted'
-  | 'confirmed'
-  | 'driver_assigned'
-  | 'arriving'
-  | 'in_progress'
-  | 'completed'
-  | 'cancelled';
+  'requested' | 'quoted' | 'confirmed' | 'driver_assigned' | 'arriving' | 'in_progress' | 'completed' | 'cancelled';
 
 export interface BookingRequest {
   tenantId: string;

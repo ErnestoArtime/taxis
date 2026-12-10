@@ -53,9 +53,7 @@ export class RidePlanService {
     } catch {
       // Storage is optional.
     }
-    return this.current && Date.now() - this.current.savedAt < ridePlanLifetimeMs
-      ? { ...this.current.plan }
-      : null;
+    return this.current && Date.now() - this.current.savedAt < ridePlanLifetimeMs ? { ...this.current.plan } : null;
   }
 
   get ownedByActiveCustomer(): boolean {

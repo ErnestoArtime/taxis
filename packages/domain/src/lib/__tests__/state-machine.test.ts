@@ -28,11 +28,18 @@ describe('canTransition', () => {
   ];
 
   it.each(validTransitions)('from %s to %s should be %s', (from, to, expected) => {
-    expect(canTransition(from as Parameters<typeof canTransition>[0], to as Parameters<typeof canTransition>[1])).toBe(expected);
+    expect(canTransition(from as Parameters<typeof canTransition>[0], to as Parameters<typeof canTransition>[1])).toBe(
+      expected
+    );
   });
 
   it('rejects unknown statuses', () => {
-    expect(canTransition('unknown' as Parameters<typeof canTransition>[0], 'completed' as Parameters<typeof canTransition>[1])).toBe(false);
+    expect(
+      canTransition(
+        'unknown' as Parameters<typeof canTransition>[0],
+        'completed' as Parameters<typeof canTransition>[1]
+      )
+    ).toBe(false);
   });
 });
 

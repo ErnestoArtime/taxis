@@ -49,7 +49,7 @@ export class TaxiAuthService implements OnDestroy {
 
   get tenantId(): string | undefined {
     return this.userRole === 'platform_admin'
-      ? localStorage.getItem('taxi-admin-agency') ?? this.currentProfileSubject.value?.tenantId
+      ? (localStorage.getItem('taxi-admin-agency') ?? this.currentProfileSubject.value?.tenantId)
       : this.currentProfileSubject.value?.tenantId;
   }
 
@@ -144,22 +144,28 @@ export class TaxiAuthService implements OnDestroy {
 
   private async initialize(): Promise<void> {
     try {
-      const { data: { session } } = await this.supabase.auth.getSession();
+      const {
+        data: { session }
+      } = await this.supabase.auth.getSession();
       if (session?.user) {
         this.currentUserSubject.next(this.mapUser(session.user));
         await this.loadProfile(session.user.id);
       }
 
-      this.authSubscription = this.supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
-        if (session?.user) {
-          this.currentUserSubject.next(this.mapUser(session.user));
-          // Auth callbacks run under the session lock. Defer DB work.
-          setTimeout(() => { void this.loadProfile(session.user.id); }, 0);
-        } else {
-          this.currentUserSubject.next(null);
-          this.currentProfileSubject.next(null);
+      this.authSubscription = this.supabase.auth.onAuthStateChange(
+        (_event: AuthChangeEvent, session: Session | null) => {
+          if (session?.user) {
+            this.currentUserSubject.next(this.mapUser(session.user));
+            // Auth callbacks run under the session lock. Defer DB work.
+            setTimeout(() => {
+              void this.loadProfile(session.user.id);
+            }, 0);
+          } else {
+            this.currentUserSubject.next(null);
+            this.currentProfileSubject.next(null);
+          }
         }
-      });
+      );
     } catch {
       this.currentUserSubject.next(null);
       this.currentProfileSubject.next(null);
@@ -169,11 +175,7 @@ export class TaxiAuthService implements OnDestroy {
   }
 
   private async loadProfile(userId: string): Promise<UserProfile | null> {
-    const { data, error } = await this.supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
+    const { data, error } = await this.supabase.from('profiles').select('*').eq('id', userId).single();
 
     if (error || !data) {
       this.currentProfileSubject.next(null);
