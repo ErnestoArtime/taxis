@@ -3,6 +3,7 @@ export * from './lib/dispatch';
 export * from './lib/driver';
 export * from './lib/notifications';
 export * from './lib/operations';
+export * from './lib/payment-registry';
 export * from './lib/payments';
 export * from './lib/pricing';
 export * from './lib/pricing-service';

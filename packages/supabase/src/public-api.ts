@@ -7,3 +7,5 @@ export * from './lib/repositories/notifications.repository';
 export * from './lib/repositories/operations.repository';
 export * from './lib/repositories/pricing.repository';
 export * from './lib/repositories/tenants.repository';
+export * from './lib/services/driver-location.service';
+export * from './lib/services/push-notification.service';

@@ -4,7 +4,7 @@ import { BookingRequest } from '@taxi/domain';
 export class BookingsRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
-  async createRequest(request: BookingRequest & { estimatedPrice?: number; pickupLat?: number; pickupLng?: number; dropoffLat?: number; dropoffLng?: number }) {
+  async createRequest(request: BookingRequest & { requestKey?: string; estimatedPrice?: number; pickupLat?: number; pickupLng?: number; dropoffLat?: number; dropoffLng?: number }) {
     return this.supabase.rpc('create_ride_request', {
       p_tenant_id: request.tenantId,
       p_customer_id: request.customerId,
@@ -24,6 +24,7 @@ export class BookingsRepository {
       p_pickup_lng: request.pickupLng ?? null,
       p_dropoff_lat: request.dropoffLat ?? null,
       p_dropoff_lng: request.dropoffLng ?? null
+      ,p_request_key: request.requestKey ?? null
     });
   }
 
@@ -38,6 +39,24 @@ export class BookingsRepository {
   async confirmQuote(quoteId: string) {
     return this.supabase.rpc('confirm_ride_quote', {
       target_quote_id: quoteId
+    });
+  }
+
+  async getById(id: string, customerId: string) {
+    return this.supabase
+      .from('ride_requests')
+      .select('*, service_areas(name), vehicle_classes(name)')
+      .eq('id', id)
+      .eq('customer_id', customerId)
+      .single();
+  }
+
+  async cancel(rideRequestId: string, actorId: string, cancellationNote: string) {
+    return this.supabase.rpc('transition_ride_state', {
+      target_ride_request_id: rideRequestId,
+      new_status: 'cancelled',
+      actor_profile_id: actorId,
+      event_payload: { cancellation_note: cancellationNote }
     });
   }
 }

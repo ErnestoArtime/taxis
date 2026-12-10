@@ -17,7 +17,7 @@ export const ALLOWED_TRANSITIONS: Record<RideStatus, RideStatus[]> = {
   confirmed: ['driver_assigned', 'cancelled'],
   driver_assigned: ['arriving', 'confirmed', 'cancelled'],
   arriving: ['in_progress', 'cancelled'],
-  in_progress: ['completed'],
+  in_progress: ['completed', 'cancelled'],
   completed: [],
   cancelled: []
 };

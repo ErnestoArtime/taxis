@@ -1,8 +1,13 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { DriverAssignmentRequest } from '@taxi/domain';
+import { subscribeToTenantOperations } from '../realtime/realtime-channels';
 
 export class OperationsRepository {
   constructor(private readonly supabase: SupabaseClient) {}
+
+  subscribeToTenantOperations(tenantId: string, onChange: (payload: unknown) => void) {
+    return subscribeToTenantOperations(this.supabase, tenantId, onChange);
+  }
 
   async getSummary(tenantId: string) {
     return this.supabase
@@ -25,7 +30,7 @@ export class OperationsRepository {
     return this.supabase.rpc('transition_ride_state', {
       target_ride_request_id: request.rideRequestId,
       new_status: 'driver_assigned',
-      actor_profile_id: null,
+      actor_profile_id: request.actorId,
       event_payload: { driver_id: request.driverId }
     });
   }

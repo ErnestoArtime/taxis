@@ -1,0 +1,67 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app
+ * theme: custom Malecón · vibe: cálido, cercano, preciso, local · axes: light / geometric-sans / chromatic-teal
+ * display: Manrope · body: Source Sans 3 · pre-emit critique: P4 H4 E4 S4 R5 V4 */
+:root {
+  --color-paper: oklch(97% 0.009 85);
+  --color-paper-2: oklch(94% 0.012 85);
+  --color-paper-3: oklch(91% 0.015 160);
+  --color-surface: oklch(99% 0.004 85);
+  --color-ink: oklch(23% 0.025 180);
+  --color-ink-2: oklch(39% 0.025 180);
+  --color-muted: oklch(47% 0.018 180);
+  --color-rule: oklch(88% 0.012 160);
+  --color-rule-2: oklch(62% 0.02 180);
+  --color-accent: oklch(43% 0.075 180);
+  --color-accent-hover: oklch(36% 0.065 180);
+  --color-accent-ink: var(--color-surface);
+  --color-accent-soft: oklch(94% 0.022 180);
+  --color-amber: oklch(77% 0.145 75);
+  --color-warning: oklch(40% 0.08 65);
+  --color-warning-soft: oklch(96% 0.035 85);
+  --color-error: oklch(43% 0.14 27);
+  --color-error-soft: oklch(96% 0.018 27);
+  --color-success: oklch(38% 0.075 160);
+  --color-success-soft: oklch(95% 0.025 160);
+  --color-focus: var(--color-ink);
+  --color-brand: var(--color-accent);
+  --color-brand-ink: var(--color-accent-ink);
+  --color-backdrop: oklch(20% 0.025 180 / 0.38);
+  --color-shadow: oklch(20% 0.025 180 / 0.1);
+  --font-display: 'Manrope Variable', 'Manrope', sans-serif;
+  --font-body: 'Source Sans 3 Variable', 'Source Sans 3', sans-serif;
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4.5rem;
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.4rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.2rem;
+  --text-display: clamp(1.75rem, 1.1rem + 2vw, 2.75rem);
+  --radius-input: 0.75rem;
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+  --rule-fine: 1px;
+  --control-height: 3rem;
+  --header-height: 4.5rem;
+  --rail-width: 15rem;
+  --nav-height: 4.5rem;
+  --page-gutter: clamp(1rem, 3vw, 2.5rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 300ms;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-modal: 40;
+  --shadow-panel: 0 12px 36px var(--color-shadow);
+}

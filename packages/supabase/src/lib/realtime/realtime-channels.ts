@@ -1,41 +1,27 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 
+// Bounded polling keeps the VPS MVP updated without another backend service.
+function watch(onChange: (payload: unknown) => void) {
+  let busy = false;
+  let stopped = false;
+  const refresh = async () => {
+    if (busy || stopped || (typeof document !== 'undefined' && document.hidden)) return;
+    busy = true;
+    try { await Promise.resolve(onChange({ source: 'poll' })); }
+    catch (error) { console.error('No se pudo actualizar la vista', error); }
+    finally { busy = false; }
+  };
+  const timer = setInterval(() => { void refresh(); }, 5000);
+  if (typeof window !== 'undefined') window.addEventListener('focus', refresh);
+  return { unsubscribe() {
+    stopped = true;
+    clearInterval(timer);
+    if (typeof window !== 'undefined') window.removeEventListener('focus', refresh);
+  } };
+}
 export function subscribeToRide(
-  supabase: SupabaseClient,
-  rideRequestId: string,
-  onChange: (payload: unknown) => void
-) {
-  return supabase
-    .channel(`ride:${rideRequestId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'ride_requests', filter: `id=eq.${rideRequestId}` },
-      onChange
-    )
-    .on(
-      'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'ride_events', filter: `ride_request_id=eq.${rideRequestId}` },
-      onChange
-    )
-    .subscribe();
-}
-
+  _supabase: SupabaseClient, _rideRequestId: string, onChange: (payload: unknown) => void
+) { return watch(onChange); }
 export function subscribeToTenantOperations(
-  supabase: SupabaseClient,
-  tenantId: string,
-  onChange: (payload: unknown) => void
-) {
-  return supabase
-    .channel(`tenant-operations:${tenantId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'ride_requests', filter: `tenant_id=eq.${tenantId}` },
-      onChange
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'drivers', filter: `tenant_id=eq.${tenantId}` },
-      onChange
-    )
-    .subscribe();
-}
+  _supabase: SupabaseClient, _tenantId: string, onChange: (payload: unknown) => void
+) { return watch(onChange); }

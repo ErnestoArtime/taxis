@@ -1,4 +1,4 @@
-import { TariffRule, TariffRuleKind, PriceEstimate, PriceEstimateRequest, VehicleClass } from './pricing';
+import { TariffRule, TariffRuleKind, PriceEstimate, PriceEstimateRequest } from './pricing';
 
 export interface PriceBreakdownItem {
   label: string;

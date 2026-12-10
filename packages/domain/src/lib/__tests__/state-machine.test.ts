@@ -20,7 +20,7 @@ describe('canTransition', () => {
     ['arriving', 'cancelled', true],
     ['arriving', 'completed', false],
     ['in_progress', 'completed', true],
-    ['in_progress', 'cancelled', false],
+    ['in_progress', 'cancelled', true],
     ['completed', 'cancelled', false],
     ['completed', 'requested', false],
     ['cancelled', 'requested', false],

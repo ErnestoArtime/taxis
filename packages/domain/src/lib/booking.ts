@@ -1,9 +1,9 @@
 export type BookingStatus =
-  | 'draft'
   | 'requested'
   | 'quoted'
   | 'confirmed'
   | 'driver_assigned'
+  | 'arriving'
   | 'in_progress'
   | 'completed'
   | 'cancelled';

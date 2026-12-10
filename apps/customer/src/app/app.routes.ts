@@ -1,5 +1,14 @@
-import { Routes } from '@angular/router';
-import { authGuard, roleGuard } from '@taxi/auth';
+import { inject } from '@angular/core';
+import type { CanMatchFn, Routes } from '@angular/router';
+import { authGuard, roleGuard, TaxiAuthService } from '@taxi/auth';
+
+const signedOut: CanMatchFn = async () => {
+  const auth = inject(TaxiAuthService);
+  await auth.ensureInitialized();
+  return !auth.userId;
+};
+
+const planner = () => import('./features/plan/ride-plan.page').then(m => m.RidePlanPage);
 
 export const appRoutes: Routes = [
   {
@@ -16,6 +25,14 @@ export const appRoutes: Routes = [
   },
   {
     path: '',
+    pathMatch: 'full',
+    canMatch: [signedOut],
+    loadComponent: planner
+  },
+  { path: 'plan', loadComponent: planner },
+  {
+    path: '',
+    pathMatch: 'full',
     canMatch: [authGuard, roleGuard('customer')],
     loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage)
   },
