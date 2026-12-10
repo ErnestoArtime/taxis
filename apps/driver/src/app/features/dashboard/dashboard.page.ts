@@ -54,7 +54,8 @@ import type { RideRequest } from '@taxi/domain';
     <ion-content class="ion-padding">
       <section class="shift">
         <div>
-          <h1>Turno</h1>
+          <span class="desk-label">Puesto de conducción</span>
+          <h1>Mi turno</h1>
           <p>{{ driverProfile?.displayName }}</p>
         </div>
         <ion-toggle [checked]="isAvailable" (ionChange)="toggleAvailability($event)">Disponible</ion-toggle>

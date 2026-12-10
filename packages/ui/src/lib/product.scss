@@ -874,3 +874,18 @@ body .customer-home .status-label {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+:is(taxi-admin-root, taxi-driver-root) ion-toolbar {
+  --background: #183432;
+  --color: #f7f6ec;
+  --border-width: 0 0 3px;
+  --border-color: #d8ae58;
+}
+:is(taxi-admin-root, taxi-driver-root) ion-toolbar ion-title {
+  font:
+    650 0.82rem/1.35 ui-monospace,
+    monospace;
+  letter-spacing: 0.055em;
+}
+:is(taxi-admin-root, taxi-driver-root) :is(.metrics, .shift) {
+  font-variant-numeric: tabular-nums;
+}

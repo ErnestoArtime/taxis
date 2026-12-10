@@ -39,7 +39,8 @@ import { TenantsRepository } from '@taxi/supabase';
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <h1>Tenant y marca</h1>
+      <span class="desk-label">Control de flota</span>
+      <h1>Agencia y marca</h1>
       <ion-list>
         <ion-item>
           <ion-input label="Nombre comercial" labelPlacement="stacked" [(ngModel)]="branding.name"></ion-input>
