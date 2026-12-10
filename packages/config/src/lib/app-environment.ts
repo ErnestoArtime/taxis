@@ -3,6 +3,7 @@ export interface AppEnvironment {
   supabaseUrl: string;
   supabasePublishableKey: string;
   tenantSlug: string;
+  agencyMode?: 'fixed' | 'demo';
   mapProvider: 'leaflet' | 'mapbox' | 'google';
   mapApiKey?: string;
   pushProvider?: 'fcm' | 'apns';

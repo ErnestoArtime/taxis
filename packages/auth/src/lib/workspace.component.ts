@@ -12,6 +12,7 @@ interface Agency {
   name: string;
   slug: string;
   primary_color: string;
+  logo_url?: string | null;
   is_active: boolean;
 }
 interface Notice {
@@ -37,10 +38,16 @@ interface Notice {
       >
         <taxi-icon name="menu" />
       </button>
-      <a class="brand" routerLink="/" [title]="brand?.name || 'Taxi · Agencias'">
-        <span class="brand-mark" aria-hidden="true"><taxi-icon name="route" /></span>
+      <a class="brand" routerLink="/" [title]="brand?.name || 'Taxi'">
+        <span class="brand-mark" [class.customer-mark]="app === 'customer'" aria-hidden="true">
+          @if (app === 'customer') {
+            <img [src]="brandImage" width="40" height="40" alt="" (error)="useDefaultMark()" />
+          } @else {
+            <taxi-icon name="route" />
+          }
+        </span>
         <span class="brand-copy"
-          ><strong>{{ brand?.name || 'Taxi · Agencias' }}</strong
+          ><strong>{{ brand?.name || 'Taxi' }}</strong
           ><span>{{ appName }}</span></span
         >
       </a>
@@ -62,7 +69,9 @@ interface Notice {
         </div>
       </ng-container>
       <ng-template #publicAgency>
-        <button class="agency-toggle" popovertarget="agency-panel">Agencia <taxi-icon name="settings" /></button>
+        <button *ngIf="allowDemo" class="agency-toggle" popovertarget="agency-panel">
+          Agencia <taxi-icon name="settings" />
+        </button>
       </ng-template>
     </header>
 
@@ -116,7 +125,7 @@ interface Notice {
       <button popovertarget="account-panel"><taxi-icon name="user" /><span>Mi cuenta</span></button>
     </nav>
 
-    <div id="agency-panel" popover class="workspace-popover">
+    <div *ngIf="allowDemo" id="agency-panel" popover class="workspace-popover">
       <div class="agency-heading">
         <div>
           <span class="desk-label">Servicio de taxi</span>
@@ -197,7 +206,29 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
   get admin(): boolean {
     return this.auth.userRole === 'tenant_admin' || this.auth.userRole === 'platform_admin';
   }
+  readonly defaultMark = '/assets/brand/taxi.svg';
+  private failedLogo: string | null = null;
+  get allowDemo(): boolean {
+    return this.app === 'customer' && this.config.agencyMode === 'demo';
+  }
+  get brandImage(): string {
+    const raw = this.brand?.logo_url;
+    if (!raw || raw === this.failedLogo) return this.defaultMark;
+    try {
+      const url = new URL(raw, location.origin);
+      return url.origin === location.origin && /^https?:$/.test(url.protocol) && !url.username && !url.password
+        ? url.href
+        : this.defaultMark;
+    } catch {
+      return this.defaultMark;
+    }
+  }
+  useDefaultMark(): void {
+    this.failedLogo = this.brand?.logo_url ?? null;
+  }
   get brand(): Agency | undefined {
+    if (this.app === 'customer' && !this.allowDemo)
+      return this.agencies.find(a => a.slug === this.config.tenantSlug && a.is_active);
     return this.agencies.find(a => (this.auth.userId ? a.id === this.auth.tenantId : a.slug === this.selectedSlug));
   }
   get unread(): number {
@@ -223,15 +254,20 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     if (this.timer) clearInterval(this.timer);
   }
   private async loadAgencies(): Promise<void> {
-    const { data, error } = await this.auth.client
-      .from('tenants')
-      .select('id,name,slug,primary_color,is_active')
-      .order('name');
+    const fixed = this.app === 'customer' && !this.allowDemo;
+    const { data, error } = fixed
+      ? await this.auth.client
+          .from('tenant_public_config')
+          .select('id:tenant_id,name,slug,primary_color,logo_url,is_active')
+          .eq('slug', this.config.tenantSlug)
+          .eq('is_active', true)
+          .limit(1)
+      : await this.auth.client.from('tenants').select('id,name,slug,primary_color,logo_url,is_active').order('name');
     if (error) {
-      this.error = 'No se pudo conectar con las agencias. Reintenta en unos segundos.';
+      this.error = fixed ? 'No se pudo cargar el nombre de la agencia.' : 'No se pudieron cargar las agencias.';
       return;
     }
-    this.agencies = data as Agency[];
+    this.agencies = (data ?? []) as Agency[];
     const brand = this.brand;
     if (brand && /^#[0-9a-f]{6}$/i.test(brand.primary_color)) {
       document.documentElement.style.setProperty('--color-brand', brand.primary_color);
@@ -268,7 +304,8 @@ export class WorkspaceComponent implements OnInit, OnDestroy {
     if (!error) await this.loadNotices();
   }
   selectPublicAgency(slug: string): void {
-    localStorage.setItem('taxi-agency', slug);
+    if (!this.allowDemo || !this.agencies.some(a => a.slug === slug && a.is_active)) return;
+    localStorage.setItem('taxi-demo-agency', slug);
     location.reload();
   }
   switchAgency(id: string): void {
