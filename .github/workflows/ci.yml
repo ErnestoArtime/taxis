@@ -65,49 +65,81 @@ jobs:
       - name: Build applications
         run: pnpm build
 
-  deploy-staging:
-    if: github.ref == 'refs/heads/main'
+      - name: Package validated static frontend
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/apps/customer/browser/index.html
+          mkdir -p "$RUNNER_TEMP/web-bundle"
+          # Site-local runtime settings are never included in the delivery.
+          tar -C dist/apps/customer/browser --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
+            --exclude='./runtime-config.js' --exclude='./assets/runtime-config.js' \
+            --exclude='./assets/ruta-habana-pilot.json' -czf "$RUNNER_TEMP/web-bundle/web.tgz" .
+          test "$(stat -c %s "$RUNNER_TEMP/web-bundle/web.tgz")" -le 33554432
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: static-web
+          path: ${{ runner.temp }}/web-bundle/web.tgz
+          retention-days: 3
+          if-no-files-found: error
+
+  publish-web:
+    name: Publish verified frontend delivery
     needs: [validate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: staging
-    env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_STAGING_PROJECT_ID }}
+    timeout-minutes: 5
+    concurrency:
+      group: eav-static-web-release
+      cancel-in-progress: false
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
         with:
-          version: 9.15.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+          fetch-depth: 1
+          path: source
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build applications
-        run: pnpm build
-
-      - name: Install Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
-      - name: Link project
-        run: supabase link --project-ref ${{ env.SUPABASE_PROJECT_ID }}
-        working-directory: supabase
-
-      - name: Push migrations
-        run: supabase db push
-        working-directory: supabase
-
-      - name: Apply seed
-        run: supabase db seed --file seed.sql
-        working-directory: supabase
+          name: static-web
+          path: bundle
+      - name: Update delivery branch without executing any build output
+        working-directory: source
+        env:
+          APP_NAME: taxis
+          PRIMARY: main
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The business repo is trusted on its principal branch. Never run npm or repository
+          # scripts in this write-enabled job. The runner has no SSH access to production.
+          test -f ../bundle/web.tgz && test ! -L ../bundle/web.tgz
+          size=$(stat -c %s ../bundle/web.tgz)
+          test "$size" -gt 0 && test "$size" -le 33554432
+          current=$(git ls-remote --exit-code origin "refs/heads/$PRIMARY" | cut -f1)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then echo "Superseded by a newer source commit."; exit 0; fi
+          ref=refs/heads/eav-web-release
+          parent=$(git ls-remote origin "$ref" | cut -f1)
+          parents=()
+          if [[ -n "$parent" ]]; then
+            git fetch --no-tags --depth=1 origin "$ref"
+            test "$(git rev-parse FETCH_HEAD)" = "$parent"
+            parents=(-p "$parent")
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/web-release.index"
+          git read-tree --empty
+          sum=$(sha256sum ../bundle/web.tgz | cut -d' ' -f1)
+          printf '{"schema":1,"app":"%s","branch":"%s","source":"%s","sha256":"%s","bytes":%s}\n' \
+            "$APP_NAME" "$PRIMARY" "$GITHUB_SHA" "$sum" "$size" > "$RUNNER_TEMP/web-release.json"
+          artifact=$(git hash-object -w ../bundle/web.tgz)
+          manifest=$(git hash-object -w "$RUNNER_TEMP/web-release.json")
+          git update-index --add --cacheinfo "100644,$artifact,web.tgz"
+          git update-index --add --cacheinfo "100644,$manifest,release.json"
+          tree=$(git write-tree)
+          commit=$(printf 'Static frontend for %s\n' "$GITHUB_SHA" | \
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit-tree "$tree" "${parents[@]}")
+          # Never force push: a newer release must win. Old revisions remain auditable.
+          git push origin "$commit:$ref"
