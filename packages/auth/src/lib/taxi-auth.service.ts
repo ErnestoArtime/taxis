@@ -44,7 +44,9 @@ export class TaxiAuthService implements OnDestroy {
   }
 
   get userId(): string | undefined {
-    return this.currentUserSubject.value?.id;
+    const id = this.currentUserSubject.value?.id;
+    if (this.config.agencyMode === 'fixed' && this.currentProfileSubject.value?.id !== id) return undefined;
+    return id;
   }
 
   get tenantId(): string | undefined {
@@ -81,6 +83,12 @@ export class TaxiAuthService implements OnDestroy {
     this.currentUserSubject.next(this.mapUser(data.user));
     const profile = await this.loadProfile(data.user.id);
     if (!profile) {
+      if (this.config.agencyMode === 'fixed') {
+        await this.supabase.auth.signOut({ scope: 'local' });
+        this.currentUserSubject.next(null);
+        this.currentProfileSubject.next(null);
+        return { error: 'No se pudo verificar tu cuenta en esta agencia. Comprueba la cuenta o vuelve a intentarlo.' };
+      }
       await this.signOut();
       return { error: 'El usuario no tiene perfil operativo configurado.' };
     }
@@ -177,11 +185,27 @@ export class TaxiAuthService implements OnDestroy {
   private async loadProfile(userId: string): Promise<UserProfile | null> {
     const { data, error } = await this.supabase.from('profiles').select('*').eq('id', userId).single();
 
+    if (this.currentUserSubject.value?.id !== userId) return null;
     if (error || !data) {
       this.currentProfileSubject.next(null);
       return null;
     }
 
+    if (this.config.agencyMode === 'fixed') {
+      // This is the passenger app. Other product roles have their own entry points.
+      const { data: agency, error: unavailable } = await this.tenantsRepo.getBrandingBySlug(this.config.tenantSlug);
+      if (this.currentUserSubject.value?.id !== userId) return null;
+      if (
+        unavailable ||
+        !agency ||
+        !data.tenant_id ||
+        agency['tenant_id'] !== data.tenant_id ||
+        data.role !== 'customer'
+      ) {
+        this.currentProfileSubject.next(null);
+        return null;
+      }
+    }
     const profile: UserProfile = {
       id: data.id,
       tenantId: data.tenant_id,
