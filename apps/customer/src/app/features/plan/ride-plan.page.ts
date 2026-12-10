@@ -34,25 +34,31 @@ const initialStop = (): StopState => ({ point: null, places: [], message: '', bu
     <ion-content>
       <main class="planner">
         <div class="intro">
-          <p class="eyebrow">Planifica tu viaje</p>
-          <h1>¿De dónde sales?<br />¿Adónde vas?</h1>
-          <p class="lede">Prepara el trayecto y revisa los datos antes de solicitar tu taxi.</p>
+          <p class="eyebrow"><span aria-hidden="true">A → B</span> Planificador de viajes</p>
+          <h1>Traza tu <br />recorrido.</h1>
+          <p class="lede">Elige dónde te recogemos, adónde vas y cuándo necesitas el taxi.</p>
           <a class="account-link" [routerLink]="isCustomer ? '/' : '/login'">
             {{ isCustomer ? 'Mis viajes' : 'Iniciar sesión' }}
           </a>
+          <svg class="route-print" viewBox="0 0 480 176" fill="none" aria-hidden="true" focusable="false">
+            <g stroke="currentColor" stroke-width="1.5" opacity=".32">
+              <path
+                d="M-15 41H67l22-22h120l37 37h108l31-31h106M-10 108h67l36-36h115l34 34h117l54-54h76M-20 151h89l47-47h76l40 40h142l47-47h69M65 0v30l53 53v93M154 0v28l53 53v95M284 0v32l-36 36v108M360 0v36l-42 42v98M436 0v43l-63 63v70"
+              />
+            </g>
+            <path
+              d="M54 118h53l50-50h70l30 30h56l47-47h63"
+              stroke="#1d3434"
+              stroke-width="12"
+              stroke-linejoin="round"
+            />
+            <path d="M54 118h53l50-50h70l30 30h56l47-47h63" stroke="#edbc53" stroke-width="6" stroke-linejoin="round" />
+            <circle cx="54" cy="118" r="9" fill="#fff" stroke="#203b3a" stroke-width="4" />
+            <path d="M414 42h18v18h-18z" fill="#fff" stroke="#203b3a" stroke-width="4" />
+          </svg>
         </div>
         <form class="trip-form" (ngSubmit)="continue()">
-          <p class="form-index">TU TRAYECTO</p>
-          @if (pilot) {
-            <div class="map-opt-in">
-              @if (!useMaps) {
-                <button type="button" class="text-button" (click)="enableMaps()">Activar sugerencias y mapa</button>
-                <p class="hint">Busca calles y esquinas con Rutas Habana. Puedes continuar sin usar el mapa.</p>
-              } @else {
-                <button type="button" class="text-button" (click)="disableMaps()">Desactivar mapa y sugerencias</button>
-              }
-            </div>
-          }
+          <h2 class="form-index">Tu trayecto</h2>
           <div class="stops">
             @for (stop of stops; track stop) {
               <div class="stop-row">
@@ -79,6 +85,16 @@ const initialStop = (): StopState => ({ point: null, places: [], message: '', bu
               </div>
             }
           </div>
+          @if (pilot) {
+            <div class="map-opt-in">
+              @if (!useMaps) {
+                <button type="button" class="text-button" (click)="enableMaps()">Activar sugerencias y mapa</button>
+                <p class="hint">Busca calles y esquinas con Rutas Habana. Puedes continuar sin usar el mapa.</p>
+              } @else {
+                <button type="button" class="text-button" (click)="disableMaps()">Desactivar mapa y sugerencias</button>
+              }
+            </div>
+          }
           <ng-template #mapSuggestions let-stop>
             <div class="stop-tools">
               <button
@@ -451,6 +467,108 @@ const initialStop = (): StopState => ({ point: null, places: [], message: '', bu
       }
       .error {
         color: #9a2b1c;
+      }
+      .planner {
+        max-width: 75rem;
+        gap: clamp(1.75rem, 4vw, 4.5rem);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);
+        padding-top: clamp(1.5rem, 5vw, 4rem);
+      }
+      .intro {
+        min-width: 0;
+        padding: clamp(1.5rem, 3.2vw, 3rem);
+        border-radius: 0.55rem;
+        background: #163534;
+        color: #faf9ef;
+        position: relative;
+        overflow: hidden;
+      }
+      .eyebrow {
+        color: #d7e5dc;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font:
+          650 0.76rem/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.04em;
+      }
+      .eyebrow span {
+        background: #edbc53;
+        color: #20332e;
+        padding: 0.3rem 0.45rem;
+        border-radius: 0.15rem;
+      }
+      .intro h1 {
+        font-size: clamp(3.4rem, 5.4vw, 5rem);
+        margin-block: 1.5rem 1rem;
+        color: inherit;
+      }
+      .intro .lede {
+        color: #d8e6de;
+        font-size: 1.08rem;
+      }
+      .intro .account-link {
+        color: #fff;
+        text-decoration-color: #edbc53;
+      }
+      .intro .account-link:focus-visible {
+        outline-color: #edbc53;
+      }
+      .route-print {
+        display: block;
+        width: calc(100% + 2rem);
+        height: auto;
+        margin: 1rem -1rem -1rem;
+        color: #b7cebd;
+      }
+      .trip-form {
+        border-radius: 0.55rem;
+        border-top: 4px solid var(--green);
+      }
+      .map-opt-in {
+        margin: 0.8rem 0 0.65rem 2.4rem;
+      }
+      .map-opt-in .text-button {
+        border: 0;
+        padding: 0 0.25rem;
+        text-align: start;
+        white-space: normal;
+      }
+      .map-opt-in .hint {
+        margin-top: 0;
+      }
+      .form-index {
+        font: 750 1.65rem/1.15 var(--font-display);
+        letter-spacing: -0.035em;
+        margin-bottom: 1.25rem;
+        color: var(--ink);
+      }
+      .stop-destination {
+        border-radius: 0.28rem;
+      }
+      @media (max-width: 740px) {
+        .planner .intro {
+          padding: 1rem 1.15rem;
+        }
+        .intro h1 {
+          font-size: 2.15rem;
+          margin: 0.6rem 0 0.35rem;
+        }
+        .intro h1 br {
+          display: none;
+        }
+        .intro h1 br::after {
+          content: ' ';
+        }
+        .intro .lede {
+          font-size: 0.94rem;
+          max-width: 36ch;
+          margin: 0;
+        }
+        .route-print {
+          display: none;
+        }
       }
       @media (max-width: 740px) {
         .planner {

@@ -62,7 +62,8 @@ import { type NearbyDriver } from '@taxi/domain';
 
       <!-- Manual mode -->
       <ng-container *ngIf="mode === 'manual'">
-        <h1>Asignacion manual</h1>
+        <span class="desk-label">Control de flota</span>
+        <h1>Asignar un viaje</h1>
 
         <ion-list *ngIf="unassignedRides.length > 0; else noRides">
           <ion-radio-group [(ngModel)]="selectedRideId">

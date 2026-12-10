@@ -117,7 +117,21 @@ interface Notice {
     </nav>
 
     <div id="agency-panel" popover class="workspace-popover">
-      <h2>Elige tu agencia</h2>
+      <div class="agency-heading">
+        <div>
+          <span class="desk-label">Servicio de taxi</span>
+          <h2>Elige tu agencia</h2>
+        </div>
+        <button
+          type="button"
+          class="icon-control"
+          popovertarget="agency-panel"
+          popovertargetaction="hide"
+          aria-label="Cerrar selector de agencia"
+        >
+          <taxi-icon name="close" />
+        </button>
+      </div>
       <p>Tu cuenta y tus reservas estarán vinculadas a esta agencia.</p>
       <label
         >Agencia<select

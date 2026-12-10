@@ -36,7 +36,7 @@ interface Tracking {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, IonButton, IonContent, MapViewComponent],
   template: ` <ion-content class="ion-padding">
-    <div class="page">
+    <div class="page tracking-sheet">
       <p *ngIf="loading">Cargando viaje…</p>
       <p *ngIf="error" class="error" role="alert">{{ error }}</p>
       <ion-button *ngIf="error" fill="outline" (click)="loadRide()">Reintentar</ion-button>
@@ -53,11 +53,17 @@ interface Tracking {
           [interactive]="false"
           [zoom]="13"
         ></app-map-view>
-        <dl>
-          <dt>Recogida</dt>
-          <dd>{{ t.ride.pickup_address }}</dd>
-          <dt>Destino</dt>
-          <dd>{{ t.ride.dropoff_address || 'A convenir' }}</dd>
+        <dl class="review-stops">
+          <div>
+            <dt><b aria-hidden="true">A</b> Recogida</dt>
+            <dd>{{ t.ride.pickup_address }}</dd>
+          </div>
+          <div>
+            <dt><b aria-hidden="true">B</b> Destino</dt>
+            <dd>{{ t.ride.dropoff_address || 'A convenir' }}</dd>
+          </div>
+        </dl>
+        <dl class="service-facts">
           <dt>Fecha</dt>
           <dd>{{ t.ride.pickup_at | date: 'short' }}</dd>
           <dt>Pasajeros</dt>

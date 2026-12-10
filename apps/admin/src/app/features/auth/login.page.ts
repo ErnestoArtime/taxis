@@ -20,22 +20,38 @@ import { TaxiAuthService } from '@taxi/auth';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-title>Admin - Login</ion-title>
+        <ion-title>Acceso de administración</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <h1>Iniciar sesion</h1>
-      <ion-item>
-        <ion-input label="Correo electronico" labelPlacement="stacked" type="email" [(ngModel)]="email"></ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input label="Contrasena" labelPlacement="stacked" type="password" [(ngModel)]="password"></ion-input>
-      </ion-item>
-      <ion-note *ngIf="error">{{ error }}</ion-note>
-      <ion-button expand="block" (click)="login()" [disabled]="loading">
-        {{ loading ? 'Entrando...' : 'Entrar' }}
-      </ion-button>
-    </ion-content>
+      <main class="operator-access">
+        <span class="desk-label">Central de operaciones</span>
+        <h1>Iniciar sesión</h1>
+        <p>Supervisa los viajes, las asignaciones y las tarifas de tu agencia.</p>
+        <ion-item>
+          <ion-input
+            label="Correo electrónico"
+            labelPlacement="stacked"
+            type="email"
+            autocomplete="username"
+            [(ngModel)]="email"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Contraseña"
+            labelPlacement="stacked"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="password"
+          ></ion-input>
+        </ion-item>
+        <ion-note *ngIf="error">{{ error }}</ion-note>
+        <ion-button expand="block" (click)="login()" [disabled]="loading">
+          {{ loading ? 'Entrando...' : 'Entrar' }}
+        </ion-button>
+      </main></ion-content
+    >
   `
 })
 export class LoginPage {

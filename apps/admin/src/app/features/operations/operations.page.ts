@@ -47,7 +47,8 @@ import type { RideRequest } from '@taxi/domain';
     </ion-header>
     <ion-content class="ion-padding">
       <section class="toolbar-actions">
-        <h1>Dashboard operativo</h1>
+        <span class="desk-label">Control de flota</span>
+        <h1>Central de operaciones</h1>
         <div>
           <ion-button routerLink="/dispatch">Despacho</ion-button>
           <ion-button fill="outline" routerLink="/pricing">Tarifas</ion-button>
