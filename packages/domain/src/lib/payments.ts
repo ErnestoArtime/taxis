@@ -73,7 +73,7 @@ export class CashPaymentProvider implements PaymentProvider {
     };
   }
 
-  async verifyPayment(reference: string): Promise<PaymentStatus> {
+  async verifyPayment(_reference: string): Promise<PaymentStatus> {
     return 'paid';
   }
 

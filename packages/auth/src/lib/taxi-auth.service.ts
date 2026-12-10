@@ -1,7 +1,8 @@
-import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, inject, OnDestroy } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { createTaxiSupabaseClient, TaxiSupabaseClient, TenantsRepository } from '@taxi/supabase';
-import { TAXI_AUTH_CONFIG, TaxiAuthConfig } from './taxi-auth.config';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import { TAXI_AUTH_CONFIG } from './taxi-auth.config';
 
 export interface AuthUser {
   id: string;
@@ -20,7 +21,7 @@ export interface UserProfile {
 }
 
 @Injectable({ providedIn: 'root' })
-export class TaxiAuthService {
+export class TaxiAuthService implements OnDestroy {
   private config = inject(TAXI_AUTH_CONFIG);
   private supabase: TaxiSupabaseClient = createTaxiSupabaseClient(
     this.config.supabaseUrl,
@@ -32,6 +33,7 @@ export class TaxiAuthService {
   private currentUserSubject = new BehaviorSubject<AuthUser | null>(null);
   private currentProfileSubject = new BehaviorSubject<UserProfile | null>(null);
   private loadingSubject = new BehaviorSubject<boolean>(true);
+  private authSubscription: { data: { subscription: { unsubscribe: () => void } } } | null = null;
 
   currentUser$ = this.currentUserSubject.asObservable();
   currentProfile$ = this.currentProfileSubject.asObservable();
@@ -46,7 +48,9 @@ export class TaxiAuthService {
   }
 
   get tenantId(): string | undefined {
-    return this.currentProfileSubject.value?.tenantId;
+    return this.userRole === 'platform_admin'
+      ? (localStorage.getItem('taxi-admin-agency') ?? this.currentProfileSubject.value?.tenantId)
+      : this.currentProfileSubject.value?.tenantId;
   }
 
   get userRole(): UserProfile['role'] | undefined {
@@ -95,8 +99,6 @@ export class TaxiAuthService {
       return { error: 'Tenant no encontrado o inactivo.' };
     }
 
-    const tenantId = (tenantData as Record<string, unknown>)['tenant_id'] as string;
-
     const { data, error } = await this.supabase.auth.signUp({
       email,
       password,
@@ -142,21 +144,28 @@ export class TaxiAuthService {
 
   private async initialize(): Promise<void> {
     try {
-      const { data: { session } } = await this.supabase.auth.getSession();
+      const {
+        data: { session }
+      } = await this.supabase.auth.getSession();
       if (session?.user) {
         this.currentUserSubject.next(this.mapUser(session.user));
         await this.loadProfile(session.user.id);
       }
 
-      this.supabase.auth.onAuthStateChange(async (_event, session) => {
-        if (session?.user) {
-          this.currentUserSubject.next(this.mapUser(session.user));
-          await this.loadProfile(session.user.id);
-        } else {
-          this.currentUserSubject.next(null);
-          this.currentProfileSubject.next(null);
+      this.authSubscription = this.supabase.auth.onAuthStateChange(
+        (_event: AuthChangeEvent, session: Session | null) => {
+          if (session?.user) {
+            this.currentUserSubject.next(this.mapUser(session.user));
+            // Auth callbacks run under the session lock. Defer DB work.
+            setTimeout(() => {
+              void this.loadProfile(session.user.id);
+            }, 0);
+          } else {
+            this.currentUserSubject.next(null);
+            this.currentProfileSubject.next(null);
+          }
         }
-      });
+      );
     } catch {
       this.currentUserSubject.next(null);
       this.currentProfileSubject.next(null);
@@ -166,11 +175,7 @@ export class TaxiAuthService {
   }
 
   private async loadProfile(userId: string): Promise<UserProfile | null> {
-    const { data, error } = await this.supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
+    const { data, error } = await this.supabase.from('profiles').select('*').eq('id', userId).single();
 
     if (error || !data) {
       this.currentProfileSubject.next(null);
@@ -187,6 +192,10 @@ export class TaxiAuthService {
     };
     this.currentProfileSubject.next(profile);
     return profile;
+  }
+
+  ngOnDestroy(): void {
+    this.authSubscription?.data.subscription.unsubscribe();
   }
 
   private mapUser(user: unknown): AuthUser {

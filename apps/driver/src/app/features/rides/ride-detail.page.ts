@@ -1,16 +1,39 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { NgIf, NgFor } from '@angular/common';
-import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonLabel, IonList, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import {
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonTitle,
+  IonToolbar
+} from '@ionic/angular/standalone';
 import { TaxiAuthService } from '@taxi/auth';
 import { subscribeToRide } from '@taxi/supabase';
 import type { RideRequest } from '@taxi/domain';
-import { getNextStates, isActiveStatus, canTransition } from '@taxi/domain';
+import { canTransition } from '@taxi/domain';
 
 @Component({
   standalone: true,
-  imports: [NgIf, NgFor, FormsModule, IonButton, IonContent, IonHeader, IonInput, IonItem, IonLabel, IonList, IonTitle, IonToolbar],
+  imports: [
+    NgIf,
+    NgFor,
+    FormsModule,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonTitle,
+    IonToolbar
+  ],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -49,17 +72,36 @@ import { getNextStates, isActiveStatus, canTransition } from '@taxi/domain';
         <ion-item>
           <ion-label>
             <h2>Precio</h2>
-            <p>{{ ride.final_price ? 'CUP ' + ride.final_price : (ride.estimated_price ? 'CUP ' + ride.estimated_price + ' (estimado)' : 'Por confirmar') }}</p>
+            <p>
+              {{
+                ride.final_price
+                  ? 'CUP ' + ride.final_price
+                  : ride.estimated_price
+                    ? 'CUP ' + ride.estimated_price + ' (estimado)'
+                    : 'Por confirmar'
+              }}
+            </p>
           </ion-label>
         </ion-item>
       </ion-list>
 
       <!-- Quote form for requested rides -->
       <ion-item *ngIf="ride?.status === 'requested' || ride?.status === 'quoted'">
-        <ion-input label="Tu oferta (CUP)" labelPlacement="stacked" type="number" [(ngModel)]="quotePrice" placeholder="Precio sugerido"></ion-input>
+        <ion-input
+          label="Tu oferta (CUP)"
+          labelPlacement="stacked"
+          type="number"
+          [(ngModel)]="quotePrice"
+          placeholder="Precio sugerido"
+        ></ion-input>
       </ion-item>
-      <ion-button expand="block" color="secondary" *ngIf="ride?.status === 'requested' || ride?.status === 'quoted'"
-        (click)="submitQuote()" [disabled]="!quotePrice || quoteLoading">
+      <ion-button
+        expand="block"
+        color="secondary"
+        *ngIf="ride?.status === 'requested' || ride?.status === 'quoted'"
+        (click)="submitQuote()"
+        [disabled]="!quotePrice || quoteLoading"
+      >
         {{ quoteLoading ? 'Enviando...' : 'Enviar cotizacion' }}
       </ion-button>
 
@@ -67,7 +109,12 @@ import { getNextStates, isActiveStatus, canTransition } from '@taxi/domain';
         <ion-button expand="block" color="success" *ngIf="showAction('arriving')" (click)="transition('arriving')">
           En camino
         </ion-button>
-        <ion-button expand="block" color="primary" *ngIf="showAction('in_progress')" (click)="transition('in_progress')">
+        <ion-button
+          expand="block"
+          color="primary"
+          *ngIf="showAction('in_progress')"
+          (click)="transition('in_progress')"
+        >
           Pasajero abordo
         </ion-button>
         <ion-button expand="block" color="tertiary" *ngIf="showAction('completed')" (click)="transition('completed')">
@@ -79,10 +126,20 @@ import { getNextStates, isActiveStatus, canTransition } from '@taxi/domain';
       </section>
     </ion-content>
   `,
-  styles: [`
-    .actions { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
-    .note { font-size: 12px; color: var(--ion-color-medium); }
-  `]
+  styles: [
+    `
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 16px;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--ion-color-medium);
+      }
+    `
+  ]
 })
 export class RideDetailPage implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
@@ -105,11 +162,7 @@ export class RideDetailPage implements OnInit, OnDestroy {
 
   private async loadRide(id: string): Promise<void> {
     const client = this.auth.client;
-    const { data } = await client
-      .from('ride_requests')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data } = await client.from('ride_requests').select('*').eq('id', id).single();
     if (data) {
       this.ride = data as unknown as RideRequest;
     }

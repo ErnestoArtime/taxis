@@ -18,7 +18,20 @@ import { TenantsRepository } from '@taxi/supabase';
 
 @Component({
   standalone: true,
-  imports: [NgIf, FormsModule, IonButton, IonCheckbox, IonContent, IonHeader, IonInput, IonItem, IonList, IonNote, IonTitle, IonToolbar],
+  imports: [
+    NgIf,
+    FormsModule,
+    IonButton,
+    IonCheckbox,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonList,
+    IonNote,
+    IonTitle,
+    IonToolbar
+  ],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -113,11 +126,7 @@ export class SettingsPage implements OnInit {
     }
 
     const client = this.auth.client;
-    const { data: flags } = await client
-      .from('tenant_feature_flags')
-      .select('*')
-      .eq('tenant_id', tenantId)
-      .single();
+    const { data: flags } = await client.from('tenant_feature_flags').select('*').eq('tenant_id', tenantId).single();
 
     if (flags) {
       this.featureFlags = {
@@ -163,13 +172,16 @@ export class SettingsPage implements OnInit {
 
   private async saveFeatureFlags(tenantId: string): Promise<void> {
     const client = this.auth.client;
-    await client.from('tenant_feature_flags').upsert({
-      tenant_id: tenantId,
-      realtime_tracking: this.featureFlags.realtimeTracking,
-      driver_quotes: this.featureFlags.driverQuotes,
-      scheduled_bookings: this.featureFlags.scheduledBookings,
-      promo_codes: this.featureFlags.promoCodes,
-      whatsapp_notifications: this.featureFlags.whatsappNotifications
-    }, { onConflict: 'tenant_id' });
+    await client.from('tenant_feature_flags').upsert(
+      {
+        tenant_id: tenantId,
+        realtime_tracking: this.featureFlags.realtimeTracking,
+        driver_quotes: this.featureFlags.driverQuotes,
+        scheduled_bookings: this.featureFlags.scheduledBookings,
+        promo_codes: this.featureFlags.promoCodes,
+        whatsapp_notifications: this.featureFlags.whatsappNotifications
+      },
+      { onConflict: 'tenant_id' }
+    );
   }
 }

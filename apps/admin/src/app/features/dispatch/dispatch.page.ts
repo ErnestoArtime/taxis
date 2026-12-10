@@ -2,9 +2,22 @@ import { Component, inject, OnInit } from '@angular/core';
 import { DatePipe, NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  IonBadge, IonButton, IonContent, IonHeader, IonItem, IonLabel,
-  IonList, IonNote, IonRadio, IonRadioGroup, IonSelect, IonSelectOption,
-  IonTitle, IonToolbar, IonSegment, IonSegmentButton
+  IonBadge,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonNote,
+  IonRadio,
+  IonRadioGroup,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+  IonSegment,
+  IonSegmentButton
 } from '@ionic/angular/standalone';
 import { TaxiAuthService } from '@taxi/auth';
 import { OperationsRepository, DriversRepository } from '@taxi/supabase';
@@ -14,9 +27,26 @@ import { type NearbyDriver } from '@taxi/domain';
 @Component({
   standalone: true,
   imports: [
-    DatePipe, NgIf, NgFor, FormsModule, IonBadge, IonButton, IonContent, IonHeader,
-    IonItem, IonLabel, IonList, IonNote, IonRadio, IonRadioGroup,
-    IonSelect, IonSelectOption, IonTitle, IonToolbar, IonSegment, IonSegmentButton
+    DatePipe,
+    NgIf,
+    NgFor,
+    FormsModule,
+    IonBadge,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonNote,
+    IonRadio,
+    IonRadioGroup,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+    IonSegment,
+    IonSegmentButton
   ],
   template: `
     <ion-header>
@@ -40,7 +70,7 @@ import { type NearbyDriver } from '@taxi/domain';
               <ion-radio [value]="ride.id" slot="start"></ion-radio>
               <ion-label>
                 <h2>{{ ride.pickup_address }} -> {{ ride.dropoff_address ?? 'Sin destino' }}</h2>
-                <p>{{ ride.pickup_at | date:'short' }} - {{ ride.passenger_count }} pasajeros</p>
+                <p>{{ ride.pickup_at | date: 'short' }} - {{ ride.passenger_count }} pasajeros</p>
               </ion-label>
               <ion-badge color="warning">Pendiente</ion-badge>
             </ion-item>
@@ -61,8 +91,11 @@ import { type NearbyDriver } from '@taxi/domain';
 
         <ion-note *ngIf="error" color="danger">{{ error }}</ion-note>
 
-        <ion-button expand="block" (click)="assignDriver()"
-          [disabled]="!selectedRideId || !selectedDriverId || loading">
+        <ion-button
+          expand="block"
+          (click)="assignDriver()"
+          [disabled]="!selectedRideId || !selectedDriverId || loading"
+        >
           {{ loading ? 'Asignando...' : 'Asignar y notificar' }}
         </ion-button>
       </ng-container>
@@ -77,7 +110,7 @@ import { type NearbyDriver } from '@taxi/domain';
               <ion-radio [value]="ride.id" slot="start"></ion-radio>
               <ion-label>
                 <h2>{{ ride.pickup_address }} -> {{ ride.dropoff_address ?? 'Sin destino' }}</h2>
-                <p>{{ ride.pickup_at | date:'short' }}</p>
+                <p>{{ ride.pickup_at | date: 'short' }}</p>
               </ion-label>
             </ion-item>
           </ion-radio-group>
@@ -99,16 +132,21 @@ import { type NearbyDriver } from '@taxi/domain';
         <ion-note *ngIf="error" color="danger">{{ error }}</ion-note>
         <ion-note *ngIf="autoResult" color="success">{{ autoResult }}</ion-note>
 
-        <ion-button expand="block" (click)="autoAssign()"
-          [disabled]="!selectedRideId || autoLoading" color="success">
+        <ion-button expand="block" (click)="autoAssign()" [disabled]="!selectedRideId || autoLoading" color="success">
           {{ autoLoading ? 'Buscando chofer...' : 'Auto-asignar mejor chofer' }}
         </ion-button>
       </ng-container>
     </ion-content>
   `,
-  styles: [`
-    .empty { text-align: center; color: var(--ion-color-medium); padding: 32px 0; }
-  `]
+  styles: [
+    `
+      .empty {
+        text-align: center;
+        color: var(--ion-color-medium);
+        padding: 32px 0;
+      }
+    `
+  ]
 })
 export class DispatchPage implements OnInit {
   private auth = inject(TaxiAuthService);
@@ -140,8 +178,7 @@ export class DispatchPage implements OnInit {
     ]);
 
     if (ridesResult.data) {
-      this.unassignedRides = (ridesResult.data as unknown as RideRequest[])
-        .filter(r => r.status === 'requested');
+      this.unassignedRides = (ridesResult.data as unknown as RideRequest[]).filter(r => r.status === 'requested');
     }
 
     if (driversResult.data) {
@@ -168,8 +205,10 @@ export class DispatchPage implements OnInit {
     this.error = '';
 
     const { error } = await this.operationsRepo.assignDriver({
-      tenantId, rideRequestId: this.selectedRideId,
-      driverId: this.selectedDriverId, actorId
+      tenantId,
+      rideRequestId: this.selectedRideId,
+      driverId: this.selectedDriverId,
+      actorId
     });
 
     if (error) {

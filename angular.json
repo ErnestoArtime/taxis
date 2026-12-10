@@ -16,14 +16,41 @@
             "index": "apps/customer/src/index.html",
             "browser": "apps/customer/src/main.ts",
             "tsConfig": "apps/customer/tsconfig.app.json",
-            "styles": ["apps/customer/src/theme/variables.scss", "apps/customer/src/styles.scss"],
+            "polyfills": ["zone.js"],
+            "styles": [
+              "tokens.css",
+              "apps/customer/src/theme/variables.scss",
+              "apps/customer/src/styles.scss",
+              "packages/ui/src/lib/product.scss"
+            ],
             "assets": ["apps/customer/src/assets"]
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "fileReplacements": [
+                {
+                  "replace": "apps/customer/src/environments/environment.ts",
+                  "with": "apps/customer/src/environments/environment.prod.ts"
+                }
+              ]
+            }
           }
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "buildTarget": "customer:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["apps/customer/src/**/*.ts", "apps/customer/src/**/*.html"]
           }
         }
       }
@@ -41,14 +68,41 @@
             "index": "apps/driver/src/index.html",
             "browser": "apps/driver/src/main.ts",
             "tsConfig": "apps/driver/tsconfig.app.json",
-            "styles": ["apps/driver/src/theme/variables.scss", "apps/driver/src/styles.scss"],
+            "polyfills": ["zone.js"],
+            "styles": [
+              "tokens.css",
+              "apps/driver/src/theme/variables.scss",
+              "apps/driver/src/styles.scss",
+              "packages/ui/src/lib/product.scss"
+            ],
             "assets": ["apps/driver/src/assets"]
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "fileReplacements": [
+                {
+                  "replace": "apps/driver/src/environments/environment.ts",
+                  "with": "apps/driver/src/environments/environment.prod.ts"
+                }
+              ]
+            }
           }
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "buildTarget": "driver:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["apps/driver/src/**/*.ts", "apps/driver/src/**/*.html"]
           }
         }
       }
@@ -66,14 +120,41 @@
             "index": "apps/admin/src/index.html",
             "browser": "apps/admin/src/main.ts",
             "tsConfig": "apps/admin/tsconfig.app.json",
-            "styles": ["apps/admin/src/theme/variables.scss", "apps/admin/src/styles.scss"],
+            "polyfills": ["zone.js"],
+            "styles": [
+              "tokens.css",
+              "apps/admin/src/theme/variables.scss",
+              "apps/admin/src/styles.scss",
+              "packages/ui/src/lib/product.scss"
+            ],
             "assets": ["apps/admin/src/assets"]
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "fileReplacements": [
+                {
+                  "replace": "apps/admin/src/environments/environment.ts",
+                  "with": "apps/admin/src/environments/environment.prod.ts"
+                }
+              ]
+            }
           }
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "buildTarget": "admin:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["apps/admin/src/**/*.ts", "apps/admin/src/**/*.html"]
           }
         }
       }

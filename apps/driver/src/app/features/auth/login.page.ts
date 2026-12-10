@@ -16,7 +16,19 @@ import { TaxiAuthService } from '@taxi/auth';
 
 @Component({
   standalone: true,
-  imports: [NgIf, FormsModule, RouterLink, IonButton, IonContent, IonHeader, IonInput, IonItem, IonNote, IonTitle, IonToolbar],
+  imports: [
+    NgIf,
+    FormsModule,
+    RouterLink,
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonItem,
+    IonNote,
+    IonTitle,
+    IonToolbar
+  ],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -38,9 +50,14 @@ import { TaxiAuthService } from '@taxi/auth';
       <p class="register-link">¿No tienes cuenta? <a routerLink="/register">Registrate</a></p>
     </ion-content>
   `,
-  styles: [`
-    .register-link { text-align: center; margin-top: 16px; }
-  `]
+  styles: [
+    `
+      .register-link {
+        text-align: center;
+        margin-top: 16px;
+      }
+    `
+  ]
 })
 export class LoginPage {
   private auth = inject(TaxiAuthService);

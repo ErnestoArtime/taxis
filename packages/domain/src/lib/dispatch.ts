@@ -51,17 +51,20 @@ export interface DailyMetrics {
   avgRideDurationMinutes: number;
 }
 
-export function selectBestDriver(drivers: NearbyDriver[], preferences?: {
-  preferHigherRated?: boolean;
-  preferCloser?: boolean;
-}): NearbyDriver | null {
+export function selectBestDriver(
+  drivers: NearbyDriver[],
+  preferences?: {
+    preferHigherRated?: boolean;
+    preferCloser?: boolean;
+  }
+): NearbyDriver | null {
   if (drivers.length === 0) return null;
 
   if (preferences?.preferHigherRated) {
-    return drivers.reduce((best, d) => d.rating > best.rating ? d : best);
+    return drivers.reduce((best, d) => (d.rating > best.rating ? d : best));
   }
 
-  return drivers.reduce((best, d) => d.distanceKm < best.distanceKm ? d : best);
+  return drivers.reduce((best, d) => (d.distanceKm < best.distanceKm ? d : best));
 }
 
 export function shouldAutoAssign(

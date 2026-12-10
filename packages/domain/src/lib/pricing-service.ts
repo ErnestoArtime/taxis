@@ -1,4 +1,4 @@
-import { TariffRule, TariffRuleKind, PriceEstimate, PriceEstimateRequest, VehicleClass } from './pricing';
+import { TariffRule, TariffRuleKind, PriceEstimate, PriceEstimateRequest } from './pricing';
 
 export interface PriceBreakdownItem {
   label: string;
@@ -37,13 +37,15 @@ export function calculatePrice(
   const durationMinutes = request.durationMinutes ?? 0;
 
   // Filter applicable rules
-  const applicable = rules.filter(r => {
-    if (!r.isActive) return false;
-    if (r.vehicleClassId && r.vehicleClassId !== request.vehicleClassId) return false;
-    if (r.startsAt && new Date(r.startsAt) > pickupAt) return false;
-    if (r.endsAt && new Date(r.endsAt) < pickupAt) return false;
-    return true;
-  }).sort((a, b) => a.priority - b.priority);
+  const applicable = rules
+    .filter(r => {
+      if (!r.isActive) return false;
+      if (r.vehicleClassId && r.vehicleClassId !== request.vehicleClassId) return false;
+      if (r.startsAt && new Date(r.startsAt) > pickupAt) return false;
+      if (r.endsAt && new Date(r.endsAt) < pickupAt) return false;
+      return true;
+    })
+    .sort((a, b) => a.priority - b.priority);
 
   const resolvedCurrency = currency ?? 'CUP';
 

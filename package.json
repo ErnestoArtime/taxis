@@ -2,9 +2,30 @@
   "name": "taxi-commerce-platform",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Monorepo Ionic Angular para clientes, choferes y administracion de una plataforma comercializable de taxis.",
   "packageManager": "pnpm@9.15.0",
+  "pnpm": {
+    "overrides": {
+      "@angular/core": "20.3.34",
+      "@angular/common": "20.3.34",
+      "@angular/forms": "20.3.34",
+      "@angular/router": "20.3.34",
+      "@angular/platform-browser": "20.3.34",
+      "@angular/compiler": "20.3.34",
+      "@angular/compiler-cli": "20.3.34"
+    }
+  },
   "scripts": {
+    "vps:init": "node scripts/vps-init.mjs",
+    "vps:setup": "node scripts/vps-setup.mjs",
+    "vps:migrate": "node scripts/vps-migrate.mjs",
+    "vps:backup": "docker compose --env-file deploy/.env -f deploy/compose.yaml exec -T backup sh /backup.sh --once",
+    "vps:deploy": "node scripts/vps-deploy.mjs",
+    "vps:rollback": "node scripts/vps-deploy.mjs --rollback",
+    "verify:api": "node scripts/verify-api.mjs",
+    "verify:backup": "node scripts/verify-backup.mjs",
+    "verify:security": "node scripts/check-advisors.mjs",
     "start:customer": "pnpm --filter @taxi/app-customer start",
     "start:driver": "pnpm --filter @taxi/app-driver start",
     "start:admin": "pnpm --filter @taxi/app-admin start",
@@ -12,28 +33,41 @@
     "build:driver": "pnpm --filter @taxi/app-driver build",
     "build:admin": "pnpm --filter @taxi/app-admin build",
     "build": "pnpm -r --if-present build",
-    "lint": "pnpm -r --if-present lint",
+    "lint": "eslint apps packages --max-warnings 0",
     "test": "pnpm -r --if-present test",
     "test:domain": "pnpm --filter @taxi/domain test",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:e2e:ui": "playwright test --ui --config e2e/playwright.config.ts",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "format": "prettier --write \"**/*.{ts,html,scss,json,md,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,html,scss,json,md,yaml}\"",
+    "clean": "rm -rf dist/ .angular/ && pnpm -r exec rm -rf dist/ .angular/"
   },
   "dependencies": {
-    "@angular/common": "^20.0.0",
-    "@angular/core": "^20.0.0",
-    "@angular/forms": "^20.0.0",
-    "@angular/platform-browser": "^20.0.0",
-    "@angular/router": "^20.0.0",
+    "@angular/common": "^20.3.34",
+    "@angular/core": "^20.3.34",
+    "@angular/forms": "^20.3.34",
+    "@angular/platform-browser": "^20.3.34",
+    "@angular/router": "^20.3.34",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource-variable/source-sans-3": "5.3.1",
     "@ionic/angular": "^8.0.0",
     "@supabase/supabase-js": "^2.0.0",
+    "leaflet": "1.9.4",
     "rxjs": "^7.8.0",
     "zone.js": "^0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^20.0.0",
-    "@angular/cli": "^20.0.0",
+    "@angular-devkit/build-angular": "^20.3.40",
+    "@angular/cli": "^20.3.40",
+    "@angular/compiler": "20.3.34",
+    "@angular/compiler-cli": "20.3.34",
     "@ionic/cli": "^7.2.0",
+    "@playwright/test": "1.64.1",
+    "@types/leaflet": "1.9.21",
     "eslint": "^9.0.0",
     "prettier": "^3.0.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.67.0"
   }
 }

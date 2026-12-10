@@ -1,3 +1,5 @@
+import type { RideStatus } from './state-machine';
+
 export interface RideRequest {
   id: string;
   tenant_id: string;
@@ -17,7 +19,7 @@ export interface RideRequest {
   estimated_distance_km?: number;
   estimated_duration_minutes?: number;
   notes?: string;
-  status: string;
+  status: RideStatus;
   estimated_price?: number;
   final_price?: number;
   created_at: string;

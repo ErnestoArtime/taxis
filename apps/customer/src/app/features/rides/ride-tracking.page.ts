@@ -1,223 +1,322 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { DatePipe, NgIf, NgFor } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {
-  IonBadge, IonButton, IonContent, IonHeader, IonItem, IonLabel,
-  IonList, IonTextarea, IonTitle, IonToolbar, IonIcon
-} from '@ionic/angular/standalone';
+import { IonButton, IonContent } from '@ionic/angular/standalone';
 import { TaxiAuthService } from '@taxi/auth';
 import { subscribeToRide } from '@taxi/supabase';
 import type { RideRequest } from '@taxi/domain';
-import { isOngoingStatus, canCancel } from '@taxi/domain';
 import { MapViewComponent } from '../../shared/map-view/map-view.component';
+
+interface Quote {
+  id: string;
+  price: number;
+  currency: string;
+  expires_at: string;
+}
+interface Driver {
+  display_name: string;
+  phone: string;
+  plate: string;
+  make: string;
+  model: string;
+  latitude: number | null;
+  longitude: number | null;
+  captured_at: string | null;
+}
+interface Tracking {
+  ride: RideRequest;
+  driver: Driver | null;
+  quotes: Quote[];
+  payment: { status: string; amount: number; currency: string; provider: string } | null;
+  review: { rating: number } | null;
+}
 
 @Component({
   standalone: true,
-  imports: [
-    DatePipe, NgIf, NgFor, FormsModule, MapViewComponent,
-    IonBadge, IonButton, IonContent, IonHeader, IonItem, IonLabel,
-    IonList, IonTextarea, IonTitle, IonToolbar, IonIcon
-  ],
-  template: `
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Seguimiento</ion-title>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="ion-padding">
-      <app-map-view
-        [originAddress]="ride?.pickup_address ?? ''"
-        [destinationAddress]="ride?.dropoff_address ?? ''"
-        [interactive]="false"
-        [zoom]="13"
-      ></app-map-view>
-
-      <section class="status-banner" *ngIf="ride" [class]="'status-' + ride.status">
-        <strong>{{ statusLabel }}</strong>
-      </section>
-
-      <ion-list *ngIf="ride">
-        <ion-item>
-          <ion-label>
-            <h2>{{ ride.pickup_address }}</h2>
-            <p>{{ ride.dropoff_address ?? 'Sin destino' }}</p>
-          </ion-label>
-          <ion-badge [color]="getStatusColor(ride.status)">{{ statusLabel }}</ion-badge>
-        </ion-item>
-
-        <ion-item *ngIf="ride.driver_id && driverInfo">
-          <ion-label>
-            <h2>Chofer</h2>
-            <p>{{ driverInfo.displayName }} · {{ driverInfo.vehiclePlate }}</p>
-            <p>{{ driverInfo.vehicleMake }} {{ driverInfo.vehicleModel }}</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Pasajeros</h2>
-            <p>{{ ride.passenger_count }}</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Precio</h2>
-            <p>{{ ride.final_price ? 'CUP ' + ride.final_price : (ride.estimated_price ? 'CUP ' + ride.estimated_price + ' (estimado)' : 'Por confirmar') }}</p>
-          </ion-label>
-        </ion-item>
-
-        <ion-item>
-          <ion-label>
-            <h2>Fecha</h2>
-            <p>{{ ride.pickup_at | date:'medium' }}</p>
-          </ion-label>
-        </ion-item>
-      </ion-list>
-
-      <ion-button expand="block" color="danger" *ngIf="ride && canCancelRide()" (click)="cancelRide()">
-        Cancelar viaje
-      </ion-button>
-
-      <ng-container *ngIf="ride?.status === 'completed'">
-        <ion-item>
-          <ion-label position="stacked">Califica tu viaje (1-5)</ion-label>
-          <div class="stars">
-            <ion-button *ngFor="let s of [1,2,3,4,5]" fill="clear" (click)="rateRide(s)">
-              {{ s <= rating ? '★' : '☆' }}
-            </ion-button>
-          </div>
-        </ion-item>
-        <ion-item>
-          <ion-textarea label="Comentario" labelPlacement="stacked" [(ngModel)]="reviewComment"></ion-textarea>
-        </ion-item>
-        <ion-button expand="block" (click)="submitReview()" [disabled]="rating === 0">
-          Enviar calificacion
-        </ion-button>
+  imports: [CommonModule, FormsModule, RouterLink, IonButton, IonContent, MapViewComponent],
+  template: ` <ion-content class="ion-padding">
+    <div class="page">
+      <p *ngIf="loading">Cargando viaje…</p>
+      <p *ngIf="error" class="error" role="alert">{{ error }}</p>
+      <ion-button *ngIf="error" fill="outline" (click)="loadRide()">Reintentar</ion-button>
+      <ng-container *ngIf="data as t">
+        <div class="status" role="status">
+          <span>Estado de tu servicio</span>
+          <h1>{{ labels[t.ride.status] || t.ride.status }}</h1>
+        </div>
+        <app-map-view
+          *ngIf="t.ride.pickup_lat != null"
+          [originCoords]="origin"
+          [destinationCoords]="destination"
+          [driverCoords]="driverPosition"
+          [interactive]="false"
+          [zoom]="13"
+        ></app-map-view>
+        <dl>
+          <dt>Recogida</dt>
+          <dd>{{ t.ride.pickup_address }}</dd>
+          <dt>Destino</dt>
+          <dd>{{ t.ride.dropoff_address || 'A convenir' }}</dd>
+          <dt>Fecha</dt>
+          <dd>{{ t.ride.pickup_at | date: 'short' }}</dd>
+          <dt>Pasajeros</dt>
+          <dd>{{ t.ride.passenger_count }}</dd>
+          <dt>Precio {{ t.ride.final_price != null ? 'confirmado' : 'estimado' }}</dt>
+          <dd class="price">{{ t.ride.final_price ?? t.ride.estimated_price | number: '1.2-2' }} {{ currency }}</dd>
+        </dl>
+        <section *ngIf="t.driver as d">
+          <h2>Tu conductor</h2>
+          <p>{{ d.display_name }} · {{ d.make }} {{ d.model }} · {{ d.plate }}</p>
+          <a *ngIf="d.phone" [href]="'tel:' + d.phone">Llamar al conductor</a>
+          <p *ngIf="d.captured_at">Última ubicación: {{ d.captured_at | date: 'shortTime' }}</p>
+        </section>
+        <section *ngIf="t.quotes.length && (t.ride.status === 'requested' || t.ride.status === 'quoted')">
+          <h2>Cotizaciones disponibles</h2>
+          <article *ngFor="let q of t.quotes">
+            <strong>{{ q.price }} {{ q.currency }}</strong
+            ><span>Válida hasta {{ q.expires_at | date: 'shortTime' }}</span>
+            <ion-button (click)="acceptQuote(q)" [disabled]="busy">Aceptar cotización</ion-button>
+          </article>
+        </section>
+        <section *ngIf="t.payment as p">
+          <h2>Pago</h2>
+          <p>{{ p.status === 'paid' ? 'Cobrado' : 'Pendiente de cobro' }} · {{ p.amount }} {{ p.currency }}</p>
+        </section>
+        <section *ngIf="t.ride.status === 'completed'">
+          <p *ngIf="t.review">Gracias. Tu valoración: {{ t.review.rating }} / 5.</p>
+          <form *ngIf="!t.review" (ngSubmit)="submitReview()">
+            <h2>¿Cómo fue tu viaje?</h2>
+            <label
+              >Valoración<select name="rating" aria-label="Valoración" [(ngModel)]="rating">
+                <option [ngValue]="0">Elige una puntuación</option>
+                <option *ngFor="let n of [1, 2, 3, 4, 5]" [ngValue]="n">{{ n }} estrellas</option>
+              </select></label
+            >
+            <label>Comentario<textarea name="comment" maxlength="1000" [(ngModel)]="comment"></textarea></label>
+            <ion-button type="submit" [disabled]="busy || !rating">Enviar valoración</ion-button>
+          </form>
+        </section>
+        <section *ngIf="canCancel">
+          <label
+            >Motivo de cancelación<input [(ngModel)]="cancellationNote" maxlength="500" placeholder="Indica el motivo"
+          /></label>
+          <ion-button color="danger" fill="outline" (click)="cancelRide()" [disabled]="busy || !cancellationNote.trim()"
+            >Cancelar viaje</ion-button
+          >
+        </section>
       </ng-container>
-    </ion-content>
-  `,
-  styles: [`
-    .status-banner {
-      padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;
-    }
-    .status-banner.status-completed { background: #d1fae5; color: #065f46; }
-    .status-banner.status-cancelled { background: #fee2e2; color: #991b1b; }
-    .status-banner.status-in_progress { background: #dbeafe; color: #1e40af; }
-    .status-banner.status-driver_assigned, .status-banner.status-arriving { background: #fef3c7; color: #92400e; }
-    .stars { display: flex; gap: 4px; }
-  `]
+      <p><a routerLink="/">Volver a mis reservas</a></p>
+    </div></ion-content
+  >`,
+  styles: [
+    `
+      /* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app */
+      .page {
+        max-width: 55rem;
+        padding-bottom: var(--space-lg);
+      }
+      .status {
+        padding-block: var(--space-sm) var(--space-md);
+        color: var(--color-ink);
+        margin-bottom: var(--space-sm);
+      }
+      .status > span {
+        font-size: var(--text-xs);
+        color: var(--color-muted);
+      }
+      .status h1 {
+        margin-top: var(--space-xs);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xs);
+        margin-block: var(--space-lg);
+      }
+      dt {
+        font-size: var(--text-xs);
+        color: var(--color-muted);
+        margin-top: var(--space-sm);
+      }
+      dd {
+        margin: 0;
+        font-size: var(--text-md);
+        overflow-wrap: anywhere;
+      }
+      .price {
+        font-family: var(--font-display);
+        font-size: var(--text-2xl);
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+      }
+      section {
+        padding: var(--space-md) 0;
+        border-top: 1px solid var(--color-rule);
+      }
+      h2 {
+        margin-top: 0;
+      }
+      article {
+        display: flex;
+        gap: var(--space-sm);
+        align-items: center;
+        flex-wrap: wrap;
+        padding-block: var(--space-xs);
+      }
+      article > span {
+        color: var(--color-muted);
+        font-size: var(--text-xs);
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xs);
+        margin-block: var(--space-sm);
+      }
+      label input,
+      label select,
+      label textarea {
+        width: 100%;
+      }
+      app-map-view {
+        display: block;
+        height: 17.5rem;
+        border-radius: var(--radius-card);
+        overflow: clip;
+      }
+      @media (min-width: 40rem) {
+        dl {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+          align-items: baseline;
+        }
+        dt {
+          margin: 0;
+          padding-block: var(--space-xs);
+        }
+        dd {
+          padding-block: var(--space-xs);
+        }
+      }
+    `
+  ]
 })
 export class RideTrackingPage implements OnInit, OnDestroy {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private auth = inject(TaxiAuthService);
-
-  ride: RideRequest | null = null;
-  driverInfo: { displayName: string; vehiclePlate: string; vehicleMake: string; vehicleModel: string } | null = null;
+  private route = inject(ActivatedRoute);
+  data: Tracking | null = null;
+  loading = true;
+  busy = false;
+  error = '';
   rating = 0;
-  reviewComment = '';
+  comment = '';
+  cancellationNote = '';
+  currency = 'CUP';
+  private id = '';
   private channel: ReturnType<typeof subscribeToRide> | null = null;
-
-  get statusLabel(): string {
-    if (!this.ride) return '';
-    const labels: Record<string, string> = {
-      requested: 'Solicitado', quoted: 'Cotizado', confirmed: 'Confirmado',
-      driver_assigned: 'Chofer asignado', arriving: 'Chofer en camino',
-      in_progress: 'Viaje en curso', completed: 'Completado', cancelled: 'Cancelado'
-    };
-    return labels[this.ride.status] ?? this.ride.status;
+  private fetching = false;
+  labels: Record<string, string> = {
+    requested: 'Buscando conductor',
+    quoted: 'Tienes cotizaciones',
+    confirmed: 'Confirmado',
+    driver_assigned: 'Chofer asignado',
+    arriving: 'Chofer en camino',
+    in_progress: 'Viaje en curso',
+    completed: 'Viaje completado',
+    cancelled: 'Viaje cancelado'
+  };
+  get origin() {
+    const r = this.data?.ride;
+    return r?.pickup_lat != null && r.pickup_lng != null
+      ? { lat: Number(r.pickup_lat), lng: Number(r.pickup_lng) }
+      : null;
   }
-
+  get destination() {
+    const r = this.data?.ride;
+    return r?.dropoff_lat != null && r.dropoff_lng != null
+      ? { lat: Number(r.dropoff_lat), lng: Number(r.dropoff_lng) }
+      : null;
+  }
+  get driverPosition() {
+    const d = this.data?.driver;
+    return d?.latitude != null && d.longitude != null ? { lat: Number(d.latitude), lng: Number(d.longitude) } : null;
+  }
+  get canCancel() {
+    return !!this.data && ['requested', 'quoted', 'confirmed', 'driver_assigned'].includes(this.data.ride.status);
+  }
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.loadRide(id);
-    this.subscribeToChanges(id);
+    this.id = this.route.snapshot.paramMap.get('id') ?? '';
+    void this.loadRide();
+    this.channel = subscribeToRide(this.auth.client, this.id, () => this.loadRide());
+    void this.auth.client
+      .from('tenants')
+      .select('currency')
+      .eq('id', this.auth.tenantId ?? '')
+      .single()
+      .then(({ data }) => {
+        if (data) this.currency = data.currency;
+      });
   }
-
   ngOnDestroy(): void {
     this.channel?.unsubscribe();
   }
-
-  private async loadRide(id: string): Promise<void> {
-    const client = this.auth.client;
-    const { data } = await client
-      .from('ride_customer_tracking')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (data) {
-      this.ride = data as unknown as RideRequest;
-      if (data['driver_id']) {
-        this.driverInfo = {
-          displayName: (data['driver_display_name'] as string) ?? 'Chofer',
-          vehiclePlate: (data['vehicle_plate'] as string) ?? '',
-          vehicleMake: (data['vehicle_make'] as string) ?? '',
-          vehicleModel: (data['vehicle_model'] as string) ?? ''
-        };
-      }
+  async loadRide(): Promise<void> {
+    if (this.fetching) return;
+    this.fetching = true;
+    try {
+      const { data, error } = await this.auth.client.rpc('ride_tracking_details', { ride_id: this.id });
+      if (error) throw error;
+      this.data = data as Tracking;
+      this.error = '';
+    } catch (e) {
+      this.error =
+        e instanceof Error ? e.message : ((e as { message?: string }).message ?? 'No se pudo cargar el viaje.');
+    } finally {
+      this.loading = false;
+      this.fetching = false;
     }
   }
-
-  private subscribeToChanges(id: string): void {
-    const client = this.auth.client;
-    this.channel = subscribeToRide(client, id, () => this.loadRide(id));
+  private async act(work: () => Promise<void>): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    this.error = '';
+    try {
+      await work();
+      await this.loadRide();
+    } catch (e) {
+      this.error = (e as { message?: string }).message ?? 'No se pudo completar la operación.';
+    } finally {
+      this.busy = false;
+    }
   }
-
-  isOngoing(status: string): boolean {
-    return isOngoingStatus(status as Parameters<typeof isOngoingStatus>[0]);
+  async acceptQuote(q: Quote): Promise<void> {
+    await this.act(async () => {
+      const { error } = await this.auth.client.rpc('confirm_ride_quote', { target_quote_id: q.id });
+      if (error) throw error;
+    });
   }
-
-  canCancelRide(): boolean {
-    if (!this.ride) return false;
-    return canCancel('customer', this.ride.status as Parameters<typeof canCancel>[1]);
-  }
-
   async cancelRide(): Promise<void> {
-    if (!this.ride) return;
-    const client = this.auth.client;
-    await client.rpc('transition_ride_state', {
-      target_ride_request_id: this.ride.id,
-      new_status: 'cancelled',
-      actor_profile_id: null,
-      event_payload: { cancellation_note: 'Cancelado por el cliente' }
+    await this.act(async () => {
+      const { error } = await this.auth.client.rpc('transition_ride_state', {
+        target_ride_request_id: this.id,
+        new_status: 'cancelled',
+        event_payload: { cancellation_note: this.cancellationNote.trim() }
+      });
+      if (error) throw error;
     });
-    this.loadRide(this.ride.id);
   }
-
-  async rateRide(stars: number): Promise<void> {
-    this.rating = stars;
-  }
-
   async submitReview(): Promise<void> {
-    if (!this.ride || this.rating === 0) return;
-    const client = this.auth.client;
-    const userId = this.auth.userId;
-
-    const { data: driverData } = await client
-      .from('ride_requests')
-      .select('driver_id')
-      .eq('id', this.ride.id)
-      .single();
-
-    await client.from('reviews').insert({
-      tenant_id: this.ride.tenant_id,
-      ride_request_id: this.ride.id,
-      reviewer_id: userId,
-      driver_id: driverData?.['driver_id'] ?? null,
-      rating: this.rating,
-      comment: this.reviewComment || null
+    if (!this.data || !this.rating) return;
+    await this.act(async () => {
+      const { error } = await this.auth.client.from('reviews').insert({
+        tenant_id: this.data?.ride.tenant_id,
+        ride_request_id: this.id,
+        driver_id: this.data?.ride.driver_id,
+        reviewer_id: this.auth.userId,
+        rating: Number(this.rating),
+        comment: this.comment.trim() || null
+      });
+      if (error) throw error;
     });
-  }
-
-  getStatusColor(status: string): string {
-    const colors: Record<string, string> = {
-      requested: 'warning', quoted: 'warning', confirmed: 'primary',
-      driver_assigned: 'success', arriving: 'success', in_progress: 'tertiary',
-      completed: 'medium', cancelled: 'danger'
-    };
-    return colors[status] ?? 'medium';
   }
 }

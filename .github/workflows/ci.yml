@@ -59,6 +59,9 @@ jobs:
       - name: Unit tests
         run: pnpm test:domain
 
+      - name: Test customer planner and route preview
+        run: node --test apps/customer/test/*.test.mjs
+
       - name: Build applications
         run: pnpm build
 
