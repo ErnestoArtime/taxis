@@ -53,11 +53,17 @@ interface Tracking {
           [interactive]="false"
           [zoom]="13"
         ></app-map-view>
-        <dl>
-          <dt>Recogida</dt>
-          <dd>{{ t.ride.pickup_address }}</dd>
-          <dt>Destino</dt>
-          <dd>{{ t.ride.dropoff_address || 'A convenir' }}</dd>
+        <dl class="review-stops">
+          <div>
+            <dt><b aria-hidden="true">A</b> Recogida</dt>
+            <dd>{{ t.ride.pickup_address }}</dd>
+          </div>
+          <div>
+            <dt><b aria-hidden="true">B</b> Destino</dt>
+            <dd>{{ t.ride.dropoff_address || 'A convenir' }}</dd>
+          </div>
+        </dl>
+        <dl class="service-facts">
           <dt>Fecha</dt>
           <dd>{{ t.ride.pickup_at | date: 'short' }}</dd>
           <dt>Pasajeros</dt>

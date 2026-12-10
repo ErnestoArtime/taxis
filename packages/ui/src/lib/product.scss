@@ -814,3 +814,63 @@ ion-segment-button {
     margin-top: 0.4rem;
   }
 }
+/* Two stops remain identifiable by their text as well as by their shape. */
+body dl.review-stops {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+  margin: 0.75rem 0 1rem;
+  border: 1px solid var(--color-rule);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: 0.35rem;
+  background: var(--color-surface);
+}
+body dl.review-stops dt,
+body dl.review-stops dd {
+  margin: 0;
+  padding: 0;
+}
+body dl.review-stops dt {
+  font: 600 0.77rem/1.4 var(--font-body);
+  color: var(--color-muted);
+}
+body dl.review-stops dt b {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  border-radius: 50%;
+  margin-inline-end: 0.32rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+}
+body dl.review-stops div:last-child b {
+  border-radius: 0.18rem;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+body dl.review-stops dd {
+  margin-inline-start: 1.9rem;
+  font: 700 1.05rem/1.4 var(--font-display);
+  overflow-wrap: anywhere;
+}
+body .customer-home .active-trip {
+  border-inline-start: 4px solid var(--color-accent);
+  border-radius: 0.4rem;
+}
+body .customer-home .active-trip-heading {
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+body .customer-home .status-label {
+  padding: 0.15rem 0.5rem;
+  background: var(--color-accent-soft);
+  border-radius: 0.25rem;
+  font-weight: 650;
+}
+@media (min-width: 46rem) {
+  body .tracking-sheet dl.review-stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

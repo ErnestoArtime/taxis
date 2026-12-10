@@ -140,7 +140,16 @@ import { RidePlanService } from '../plan/ride-plan.service';
         </div>
         <aside class="booking-summary">
           <h2>Resumen de reserva</h2>
-          <p class="muted">Confirma los puntos de recogida y destino antes de solicitar tu taxi.</p>
+          <dl class="review-stops">
+            <div>
+              <dt><b aria-hidden="true">A</b> Origen</dt>
+              <dd>{{ pickupAddress || 'Pendiente de indicar' }}</dd>
+            </div>
+            <div>
+              <dt><b aria-hidden="true">B</b> Destino</dt>
+              <dd>{{ dropoffAddress || 'A convenir' }}</dd>
+            </div>
+          </dl>
           <section class="estimate" *ngIf="estimate">
             <ion-label>
               <h2>Estimado</h2>
