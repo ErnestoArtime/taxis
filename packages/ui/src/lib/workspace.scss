@@ -383,3 +383,24 @@ button {
   margin-top: var(--space-md);
   color: var(--color-error);
 }
+
+.workspace {
+  border-bottom: 2px solid var(--color-ink);
+}
+.brand-mark {
+  border-radius: 0.25rem;
+}
+.agency-toggle {
+  border-radius: 0.3rem;
+  font-weight: 650;
+}
+.agency-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.workspace-popover {
+  border-radius: 0.55rem;
+  border-top: 4px solid var(--color-accent);
+}

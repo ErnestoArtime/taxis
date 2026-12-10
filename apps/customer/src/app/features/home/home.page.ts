@@ -20,7 +20,8 @@ import type { RideRequest } from '@taxi/domain';
       ><div class="customer-home">
         <section class="home-opening">
           <div>
-            <h1>¿A dónde vamos?</h1>
+            <span class="desk-label">Pasajeros / Actividad</span>
+            <h1>Mis viajes</h1>
             <p>Reserva con tu agencia y sigue cada paso de tu viaje.</p>
           </div>
           <ion-button routerLink="/plan">Nueva reserva <span aria-hidden="true">↗</span></ion-button>

@@ -32,23 +32,39 @@ import { TaxiAuthService } from '@taxi/auth';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-title>Chofer - Login</ion-title>
+        <ion-title>Acceso de choferes</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <h1>Iniciar sesion</h1>
-      <ion-item>
-        <ion-input label="Correo electronico" labelPlacement="stacked" type="email" [(ngModel)]="email"></ion-input>
-      </ion-item>
-      <ion-item>
-        <ion-input label="Contrasena" labelPlacement="stacked" type="password" [(ngModel)]="password"></ion-input>
-      </ion-item>
-      <ion-note *ngIf="error">{{ error }}</ion-note>
-      <ion-button expand="block" (click)="login()" [disabled]="loading">
-        {{ loading ? 'Entrando...' : 'Entrar' }}
-      </ion-button>
-      <p class="register-link">¿No tienes cuenta? <a routerLink="/register">Registrate</a></p>
-    </ion-content>
+      <main class="operator-access">
+        <span class="desk-label">Turno de conducción</span>
+        <h1>Iniciar sesión</h1>
+        <p>Consulta tus servicios asignados y actualiza el estado de cada recorrido.</p>
+        <ion-item>
+          <ion-input
+            label="Correo electrónico"
+            labelPlacement="stacked"
+            type="email"
+            autocomplete="username"
+            [(ngModel)]="email"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Contraseña"
+            labelPlacement="stacked"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="password"
+          ></ion-input>
+        </ion-item>
+        <ion-note *ngIf="error">{{ error }}</ion-note>
+        <ion-button expand="block" (click)="login()" [disabled]="loading">
+          {{ loading ? 'Entrando...' : 'Entrar' }}
+        </ion-button>
+        <p class="register-link">¿No tienes cuenta? <a routerLink="/register">Registrate</a></p>
+      </main></ion-content
+    >
   `,
   styles: [
     `

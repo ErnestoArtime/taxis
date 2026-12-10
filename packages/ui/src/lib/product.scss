@@ -748,3 +748,69 @@ ion-segment-button {
     transform: none;
   }
 }
+
+/* A compact dispatch vocabulary for passengers and operators, independent of agency branding. */
+.desk-label,
+.auth-role {
+  display: inline-block;
+  font:
+    650 0.75rem/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.065em;
+  color: var(--color-accent);
+}
+.auth-layout .auth-intro {
+  border-inline-start: 0.35rem solid var(--color-amber);
+  padding: 0.5rem 0 0.5rem 1.1rem;
+}
+.auth-layout .auth-intro h1 {
+  line-height: 1.02;
+}
+.auth-layout .auth-form,
+.operator-access {
+  border-top: 4px solid var(--color-accent);
+  border-radius: 0.5rem;
+}
+.operator-access {
+  max-width: 31rem;
+  margin: clamp(1rem, 7vh, 4rem) auto;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  background: var(--color-surface);
+  border-inline: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.operator-access ion-button {
+  display: block;
+  margin-top: 1rem;
+}
+.home-opening h1,
+.booking-title h1 {
+  margin-top: 0.3rem;
+}
+.booking-title,
+.tracking-sheet .status {
+  border-inline-start: 4px solid var(--color-accent);
+  padding-inline-start: 1rem;
+}
+.tracking-sheet .status h1 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+}
+.customer-home .ride-day,
+.tracking-sheet .price {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 40rem) {
+  .auth-layout {
+    gap: 1.1rem;
+  }
+  .auth-layout .auth-role {
+    margin-bottom: 0.4rem;
+  }
+  .auth-layout .auth-intro h1 {
+    font-size: 1.8rem;
+    max-width: none;
+  }
+  .auth-layout .auth-intro p {
+    margin-top: 0.4rem;
+  }
+}

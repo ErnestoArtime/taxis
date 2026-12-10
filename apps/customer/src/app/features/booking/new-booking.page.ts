@@ -40,7 +40,10 @@ import { RidePlanService } from '../plan/ride-plan.service';
   ],
   template: `
     <ion-content class="ion-padding">
-      <h1>Vamos a tu destino.</h1>
+      <header class="booking-title">
+        <span class="desk-label">Reserva / Revisión</span>
+        <h1>Revisa tu viaje</h1>
+      </header>
       <p>Indica dónde te recogemos y a dónde vamos. Puedes añadir una referencia para el conductor.</p>
       @if (planNotice) {
         <p role="status">{{ planNotice }}</p>
