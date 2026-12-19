@@ -76,8 +76,7 @@ jobs:
       - name: Build applications
         run: pnpm build
 
-      - name: Package validated static frontend
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Package and verify the static frontend
         shell: bash
         run: |
           set -euo pipefail
@@ -88,6 +87,9 @@ jobs:
             --exclude='./runtime-config.js' --exclude='./assets/runtime-config.js' \
             --exclude='./assets/ruta-habana-pilot.json' -czf "$RUNNER_TEMP/web-bundle/web.tgz" .
           test "$(stat -c %s "$RUNNER_TEMP/web-bundle/web.tgz")" -le 33554432
+          extracted="$(mktemp -d)"
+          tar -xzf "$RUNNER_TEMP/web-bundle/web.tgz" -C "$extracted"
+          node scripts/verify-customer-pwa.mjs "$extracted"
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
