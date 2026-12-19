@@ -23,7 +23,12 @@
               "apps/customer/src/styles.scss",
               "packages/ui/src/lib/product.scss"
             ],
-            "assets": ["apps/customer/src/assets"]
+            "assets": [
+              "apps/customer/src/assets",
+              { "glob": "manifest.webmanifest", "input": "apps/customer/src/assets", "output": "/" },
+              { "glob": "service-worker.js", "input": "apps/customer/src/assets", "output": "/" },
+              { "glob": "offline.html", "input": "apps/customer/src/assets", "output": "/" }
+            ]
           },
           "configurations": {
             "production": {
